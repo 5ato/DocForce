@@ -43,7 +43,10 @@ public static class IServiceCollectionExtensions
     internal static void AddRepository(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ICommunityRepository, CommunityRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IMemberRepository, MemberRepository>();
     }
 
     internal static void AddServices(this IServiceCollection services)

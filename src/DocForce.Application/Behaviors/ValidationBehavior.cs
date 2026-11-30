@@ -1,6 +1,6 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors;
+using DocForce.Domain.Errors.Common;
 using FluentValidation;
 using System.Reflection;
 

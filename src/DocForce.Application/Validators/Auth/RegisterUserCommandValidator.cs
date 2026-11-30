@@ -10,11 +10,13 @@ public class RegisterUserCommandValidator : AbstractValidator<RegisterUserComman
     {
         RuleFor(c => c.Username)
             .NotEmpty()
-            .MaximumLength(Constants.UsernameMaxLength);
+            .MaximumLength(Constants.UsernameMaxLength)
+            .MinimumLength(Constants.UsernameMinLength);
         
         RuleFor(c => c.Password)
             .NotEmpty()
-            .MaximumLength(Constants.PasswordMaxLength);
+            .MaximumLength(Constants.PasswordMaxLength)
+            .MinimumLength(Constants.PasswordMinLength);
 
         RuleFor(c => c.ConfirmPassword)
             .NotEmpty()

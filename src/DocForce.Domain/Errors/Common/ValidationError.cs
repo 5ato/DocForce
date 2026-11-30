@@ -1,6 +1,6 @@
 ﻿using DocForce.Domain.Common;
 
-namespace DocForce.Domain.Errors;
+namespace DocForce.Domain.Errors.Common;
 
 public class ValidationError : BaseError
 {
@@ -18,3 +18,5 @@ public class ValidationError : BaseError
         };
     }
 }
+
+public record class ValidationFailure(string Field, string Message);

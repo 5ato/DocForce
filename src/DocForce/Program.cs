@@ -1,9 +1,12 @@
+using DocForce.API.AuthorizationHandlers;
 using DocForce.API.Middlewares;
+using DocForce.API.PolicyProviders;
 using DocForce.Application.Extensions;
 using DocForce.Infrastructure.Context;
 using DocForce.Infrastructure.Extensions;
 using DocForce.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
@@ -27,6 +30,7 @@ builder.Services.AddOpenApi();
 
 #region asp.net core region
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllers();
 builder.Services.AddAuthentication(options =>
 {
@@ -49,7 +53,18 @@ builder.Services.AddAuthentication(options =>
         ClockSkew = TimeSpan.Zero
     };
 });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CommunityMemberOnly", policy =>
+        policy.Requirements.Add(new CommunityMemberRequirement()));
+
+#endregion
+
+#region authorization handlers
+
+builder.Services.AddScoped<IAuthorizationHandler, CommunityMemberHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, HasPermissionHandler>();
+
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 
 #endregion
 

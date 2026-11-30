@@ -11,4 +11,8 @@
     <Folder Include="ValueObjects\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DocForce.Share\DocForce.Share.csproj" />
+  </ItemGroup>
+
 </Project>

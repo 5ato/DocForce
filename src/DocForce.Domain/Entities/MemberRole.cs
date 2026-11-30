@@ -11,4 +11,19 @@ public class MemberRole : BaseAuditableEntity
     public Role? Role { get; }
 
     private MemberRole() { }
+
+    private MemberRole(Guid memberId, Guid roleId)
+    {
+        Id = Guid.CreateVersion7();
+        CreatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+
+        MemberId = memberId;
+        RoleId = roleId;
+    }
+
+    public static Result<MemberRole> Create(Guid memberId, Guid roleId)
+    {
+        return new MemberRole(memberId, roleId);
+    }
 }

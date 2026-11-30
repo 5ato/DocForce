@@ -1,12 +1,10 @@
-﻿using DocForce.Application.Common.Dispatcher;
-using DocForce.Application.Common.Dispatcher.Interfaces;
+﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.DTOs.Auth;
 using DocForce.Application.Interfaces;
 using DocForce.Application.Interfaces.Repositories;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Common;
-using DocForce.Domain.Entities;
-using DocForce.Domain.Errors;
+using DocForce.Domain.Errors.Common;
 
 namespace DocForce.Application.Features.Auth.Commands;
 
@@ -44,7 +42,11 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
             return Result.Failure<TokenResponse>(new ConflictError("User.Conflict", "Username is already in use"));
         }
 
-        var user = new User(request.Username, _passwordHasher.HashPassword(request.Password));
+        var userResult = Domain.Entities.User.Create(request.Username, _passwordHasher.HashPassword(request.Password));
+        if (userResult.IsFailure)
+            return Result.Failure<TokenResponse>(userResult.Error!);
+
+        var user = userResult.Value;
 
         var accessToken = _jwtTokenService.GenerateAccessToken(user);
         var refreshToken = _jwtTokenService.GenerateRefreshToken(user.Id);

@@ -2,7 +2,7 @@
 using DocForce.Application.Interfaces;
 using DocForce.Application.Interfaces.Repositories;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors;
+using DocForce.Domain.Errors.Common;
 
 namespace DocForce.Application.Features.Auth.Commands;
 

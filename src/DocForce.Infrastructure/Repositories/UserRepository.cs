@@ -19,6 +19,11 @@ public class UserRepository : IUserRepository
         await _context.Users.AddAsync(user, cancellationToken);
     }
 
+    public async Task<bool> ExistById(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
+    }
+
     public async Task<bool> ExistByUsername(string username, CancellationToken cancellationToken = default)
     {
         return await _context.Users.AnyAsync(u => u.Username == username, cancellationToken);

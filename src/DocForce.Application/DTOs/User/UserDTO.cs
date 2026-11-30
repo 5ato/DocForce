@@ -1,4 +1,9 @@
 ﻿namespace DocForce.Application.DTOs.User;
 
 public record UserDTO(
-    string Username);
+    Guid Id,
+    string Username,
+    DateTime CreatedAt);
+
+public record UpdateUserRequest(
+    string? Username); // Можно будет добавить поля
