@@ -55,7 +55,9 @@ builder.Services.AddAuthentication(options =>
 });
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("CommunityMemberOnly", policy =>
-        policy.Requirements.Add(new CommunityMemberRequirement()));
+        policy.Requirements.Add(new CommunityMemberRequirement()))
+    .AddPolicy("OwnerCommunityOnly", policy =>
+        policy.Requirements.Add(new OwnerCommunityRequirement()));
 
 #endregion
 
@@ -63,6 +65,7 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddScoped<IAuthorizationHandler, CommunityMemberHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, HasPermissionHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, OwnerCommunityHandler>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 

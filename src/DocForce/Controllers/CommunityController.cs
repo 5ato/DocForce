@@ -82,6 +82,20 @@ public class CommunityController : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpDelete]
+    [Authorize("OwnerCommunityOnly")]
+    [Route("{communityId:guid}")]
+    public async Task<IActionResult> DeleteCommunity(
+        [FromRoute] Guid communityId,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = User.GetUserId();
+
+        var result = await _sender.Send(new DeleteCommunityCommand(communityId, userId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
     [HttpPost]
     [Route("add/")]
     public async Task<IActionResult> AddMember(

@@ -106,4 +106,10 @@ public class CommunityRepository : ICommunityRepository
     {
         return await _context.Communities.CountAsync(c => c.OwnerId == ownerId, cancellationToken);
     }
+
+    public Task DeleteAsync(Community community, CancellationToken cancellationToken = default)
+    {
+        _context.Communities.Remove(community);
+        return Task.CompletedTask;
+    }
 }

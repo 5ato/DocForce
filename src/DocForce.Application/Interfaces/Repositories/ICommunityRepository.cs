@@ -12,4 +12,5 @@ public interface ICommunityRepository
     Task<int> GetCountCommunityPerUser(Guid ownerId, CancellationToken cancellationToken = default);
 
     Task AddAsync(Community community, CancellationToken cancellationToken = default);
+    Task DeleteAsync(Community community, CancellationToken cancellationToken = default);
 }
