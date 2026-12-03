@@ -1,7 +1,6 @@
 ﻿using DocForce.Domain.Common;
 using DocForce.Domain.Errors.Domain;
 using DocForce.Share;
-using System.Reflection.Metadata;
 
 namespace DocForce.Domain.Entities;
 
@@ -13,6 +12,10 @@ public class User : BaseAuditableEntity
     public IList<RefreshToken> RefreshTokens { get; private set; } = [];
     public IList<Community> OwnedCommunities { get; private set; } = [];
     public IList<Member> Memberships { get; private set; } = [];
+    public IList<Document> OwnedDocuments { get; private set; } = [];
+    public IList<VersionDocument> AuthoredVersions { get; private set; } = [];
+    public IList<Proposal> AuthoredProposals { get; private set; } = [];
+    public IList<ProposalVote> Votes { get; private set; } = [];
 
     private User() { }
     private User(string username, string passwordHash)

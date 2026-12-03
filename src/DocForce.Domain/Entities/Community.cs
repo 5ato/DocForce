@@ -12,6 +12,7 @@ public class Community : BaseAuditableEntity
     public User? Owner { get; private set; }
     public IList<Member> Members { get; private set; } = [];
     public IList<Role> Roles { get; private set; } = [];
+    public IList<Document> Documents { get; private set; } = [];
 
     private Community() { }
 

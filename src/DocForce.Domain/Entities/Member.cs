@@ -6,6 +6,7 @@ public class Member : BaseAuditableEntity
 {
     public Guid UserId { get; }
     public Guid CommunityId { get; }
+    public DateTime? LeftAt { get; }
 
     public User? User { get; }
     public Community? Community { get; }

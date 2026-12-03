@@ -29,6 +29,12 @@ public static class Constants
     public const int MinPageSize = 1;
     public const int MaxPageSize = 100;
     #endregion
+    #region Document
+    public const int DocumentSlugMaxLength = 32;
+    #endregion
+    #region VersionDocument
+    public const int DocumentVersionTitleMaxLength = 128;
+    #endregion
 
     #region Outbox Constants
     public const int EntityTypeMaxLength = 255;
