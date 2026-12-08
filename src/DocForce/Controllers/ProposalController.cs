@@ -1,0 +1,69 @@
+﻿using DocForce.API.Attributes;
+using DocForce.API.Extensions;
+using DocForce.Application.Common.Dispatcher.Interfaces;
+using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.Features.Proposals.Commands;
+using DocForce.Application.Features.Proposals.Queries;
+using DocForce.Domain.Permissions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DocForce.API.Controllers;
+
+[ApiController]
+[Route("api/v1/proposals")]
+public class ProposalController(ISender sender) : ControllerBase
+{
+    private readonly ISender _sender = sender;
+
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{proposalId:guid}")]
+    public async Task<IActionResult> GetProposal(
+        [FromRoute] Guid proposalId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetProposalQuery(proposalId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpPost]
+    [RequirePermission(Permission.ProposalVote)]
+    [Route("{proposalId:guid}/votes")]
+    public async Task<IActionResult> CastVote(
+        [FromRoute] Guid proposalId,
+        [FromBody] CastVoteRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(
+            new CastVoteCommand(proposalId, User.GetUserId(), request.Decision, request.Comment), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpPost]
+    [Authorize("ProposalAuthorOnly")]
+    [Route("{proposalId:guid}/withdraw")]
+    public async Task<IActionResult> ProposalWithdraw(
+        [FromRoute] Guid proposalId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new WithdrawCommand(proposalId, User.GetUserId()), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpDelete]
+    [Authorize("OwnerCommunityOnly")]
+    [Route("{proposalId:guid}/voters/{voterId:guid}")]
+    public async Task<IActionResult> RemoveVoter(
+        [FromRoute] Guid proposalId,
+        [FromRoute] Guid voterId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new RemoveVoterCommand(proposalId, voterId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+}

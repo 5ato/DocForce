@@ -1,5 +1,5 @@
 ﻿using DocForce.Application.Interfaces.Services;
-using DocForce.Domain.Entities;
+using DocForce.Domain.Users;
 using DocForce.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

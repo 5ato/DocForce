@@ -1,0 +1,17 @@
+﻿namespace DocForce.Domain.Communities;
+
+public interface ICommunityRepository
+{
+    Task<Community?> GetById(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistById(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistRoleInCommunity(Guid roleId, Guid communityId, CancellationToken cancellationToken = default);
+    Task<int> GetCountCommunityPerUser(Guid ownerId, CancellationToken cancellationToken = default);
+
+    Task<IList<Member>> GetMemberCanVote(Guid id, CancellationToken cancellationToken = default);
+
+    public Task<bool> ExistsMemberAsync(Guid userId, Guid communityId, CancellationToken cancellationToken = default);
+    public Task AddMemberAsync(Member member, CancellationToken cancellationToken = default);
+
+    Task AddAsync(Community community, CancellationToken cancellationToken = default);
+    Task DeleteAsync(Community community, CancellationToken cancellationToken = default);
+}

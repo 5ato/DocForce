@@ -1,4 +1,9 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Communities;
+using DocForce.Domain.Documents;
+using DocForce.Domain.Invitations;
+using DocForce.Domain.Permissions;
+using DocForce.Domain.Proposals;
+using DocForce.Domain.Users;
 using DocForce.Infrastructure.Common.Outbox;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +18,14 @@ public class ApplicationContext : DbContext
     public DbSet<Community> Communities => Set<Community>();
     public DbSet<Member> Members => Set<Member>();
     public DbSet<Role> Roles => Set<Role>();
-    public DbSet<MemberRole> MemberRoles => Set<MemberRole>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<PermissionRole> PermissionRoles => Set<PermissionRole>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Document> Documents => Set<Document>();
+    public DbSet<VersionDocument> VersionDocuments => Set<VersionDocument>();
+    public DbSet<Proposal> Proposals => Set<Proposal>();
+    public DbSet<ProposalVote> ProposalVotes => Set<ProposalVote>();
+    public DbSet<Invitation> Invitations => Set<Invitation>();
     #endregion
 
     #region Infrastructure Entities

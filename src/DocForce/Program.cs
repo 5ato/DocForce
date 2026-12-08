@@ -57,7 +57,9 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("CommunityMemberOnly", policy =>
         policy.Requirements.Add(new CommunityMemberRequirement()))
     .AddPolicy("OwnerCommunityOnly", policy =>
-        policy.Requirements.Add(new OwnerCommunityRequirement()));
+        policy.Requirements.Add(new OwnerCommunityRequirement()))
+    .AddPolicy("ProposalAuthorOnly", policy =>
+        policy.Requirements.Add(new ProposalAuthorRequirement()));
 
 #endregion
 

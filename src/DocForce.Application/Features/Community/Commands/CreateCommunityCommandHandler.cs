@@ -1,9 +1,9 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.Interfaces;
-using DocForce.Application.Interfaces.Repositories;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors.Common;
-using DocForce.Domain.Errors.Domain;
+using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Communities;
+using DocForce.Domain.Users;
 using DocForce.Share;
 
 namespace DocForce.Application.Features.Community.Commands;
@@ -30,15 +30,15 @@ public class CreateCommunityCommandHandler : IRequestHandler<CreateCommunityComm
 
     public async ValueTask<Result> Handle(CreateCommunityCommand request, CancellationToken cancellationToken = default)
     {
-        var owner = await _userRepository.GetById(request.OwnerId, cancellationToken);
-        if (owner == null)
+        var owner = await _userRepository.UserExistById(request.OwnerId, cancellationToken);
+        if (!owner)
             return Result.Failure(new NotFoundError("User.NotFound", "User not founded"));
 
         var countCommunities = await _communityRepository.GetCountCommunityPerUser(request.OwnerId, cancellationToken);
         if (countCommunities >= Constants.MaxCommunitiesPerUser)
             return Result.Failure(CommunityError.CommunitiesOverflow());
 
-        var communityResult = Domain.Entities.Community.Create(request.Name, owner.Id);
+        var communityResult = Domain.Communities.Community.Create(request.Name, request.OwnerId);
 
         if (communityResult.IsFailure)
             return communityResult;

@@ -1,0 +1,102 @@
+﻿using DocForce.API.Attributes;
+using DocForce.API.Extensions;
+using DocForce.Application.Common.Dispatcher.Interfaces;
+using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.Features.Documents.Commands;
+using DocForce.Application.Features.Documents.Queries;
+using DocForce.Application.Features.Proposals.Commands;
+using DocForce.Application.Features.Proposals.Queries;
+using DocForce.Domain.Permissions;
+using DocForce.Domain.Proposals;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DocForce.API.Controllers;
+
+[ApiController]
+[Route("api/v1/documents")]
+public class DocumentController(ISender sender) : ControllerBase
+{
+    private readonly ISender _sender = sender;
+
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{documentId:guid}")]
+    public async Task<IActionResult> GetDocument(
+        [FromRoute] Guid documentId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetDocumentQuery(documentId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpDelete]
+    [RequirePermission(Permission.DocumentDelete)]
+    [Route("{documentId:guid}")]
+    public async Task<IActionResult> DeleteDocument(
+        [FromRoute] Guid documentId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new DeleteDocumentCommand(documentId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpPost]
+    [RequirePermission(Permission.ProposalCreate)]
+    [Route("{documentId:guid}/proposals")]
+    public async Task<IActionResult> CreateProposal(
+        [FromRoute] Guid documentId,
+        [FromBody] CreateProposalRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(
+            new CreateProposalCommand(
+                documentId,
+                User.GetUserId(),
+                request.BaseVersionId,
+                request.Title,
+                request.Content,
+                request.ExpiresAt,
+                request.Description),
+            cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{documentId:guid}/proposals")]
+    public async Task<IActionResult> GetProposals(
+        [FromRoute] Guid documentId,
+        [FromQuery] ProposalStatus? status,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetProposalsQuery(documentId, status, page, pageSize), cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [RequirePermission(Permission.ProposalCreate)]
+    [Route("{documentId:guid}/rollback")]
+    public async Task<IActionResult> Rollback(
+        [FromRoute] Guid documentId,
+        [FromBody] RollbackVersionDocumentRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(
+            new RollbackCommand(
+                documentId, 
+                request.TargetVersionId, 
+                User.GetUserId(), 
+                request.ExpiresAt, 
+                request.Description), 
+            cancellationToken);
+
+        return result.ToActionResult();
+    }
+}

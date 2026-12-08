@@ -1,10 +1,10 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.DTOs.Auth;
 using DocForce.Application.Interfaces;
-using DocForce.Application.Interfaces.Repositories;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors.Common;
+using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Users;
 
 namespace DocForce.Application.Features.Auth.Commands;
 
@@ -16,7 +16,6 @@ public record RegisterUserCommand(
 public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, Result<TokenResponse>>
 {
     private readonly IUserRepository _userRepository;
-    private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenService _jwtTokenService;
@@ -25,24 +24,22 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
         IUserRepository userRepository, 
         IUnitOfWork unitOfWork,
         IPasswordHasher passwordHasher,
-        IJwtTokenService jwtTokenService,
-        IRefreshTokenRepository refreshTokenRepository)
+        IJwtTokenService jwtTokenService)
     {
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
         _passwordHasher = passwordHasher;
         _jwtTokenService = jwtTokenService;
-        _refreshTokenRepository = refreshTokenRepository;
     }
 
     public async ValueTask<Result<TokenResponse>> Handle(RegisterUserCommand request, CancellationToken cancellationToken = default)
     {
-        if (await _userRepository.ExistByUsername(request.Username))
+        if (await _userRepository.ExistByUsername(request.Username, cancellationToken))
         {
             return Result.Failure<TokenResponse>(new ConflictError("User.Conflict", "Username is already in use"));
         }
 
-        var userResult = Domain.Entities.User.Create(request.Username, _passwordHasher.HashPassword(request.Password));
+        var userResult = Domain.Users.User.Create(request.Username, _passwordHasher.HashPassword(request.Password));
         if (userResult.IsFailure)
             return Result.Failure<TokenResponse>(userResult.Error!);
 
@@ -51,8 +48,9 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
         var accessToken = _jwtTokenService.GenerateAccessToken(user);
         var refreshToken = _jwtTokenService.GenerateRefreshToken(user.Id);
 
+        user.AddRefreshToken(refreshToken);
+
         await _userRepository.AddAsync(user, cancellationToken);
-        await _refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
         await _unitOfWork.SaveEntitiesAsync(cancellationToken);
 
         return new TokenResponse(accessToken, refreshToken.Token);

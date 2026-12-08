@@ -1,4 +1,6 @@
-﻿namespace DocForce.Application.DTOs.Community;
+﻿using DocForce.Application.DTOs.Permission;
+
+namespace DocForce.Application.DTOs.Community;
 
 public record CommunitySearchListItem(
     Guid Id,
@@ -16,3 +18,24 @@ public record CommunityDTO(
     Guid Id,
     string Name,
     Guid OwnerId);
+
+public record ChangeMemberRoleRequest(
+    Guid RoleId);
+
+public record MemberWithRolesDTO(
+    Guid Id,
+    Guid UserId,
+    Guid CommunityId,
+    DateTime CreatedAt,
+    RoleDTO Role);
+
+public record RoleDTO(
+    Guid Id,
+    Guid CommunityId,
+    string Name);
+
+public record RoleWithPermissionsDTO(
+    Guid Id,
+    Guid CommunityId,
+    string Name,
+    IList<PermissionDTO> Permissions);

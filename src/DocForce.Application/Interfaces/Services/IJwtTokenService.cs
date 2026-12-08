@@ -1,6 +1,4 @@
-﻿using DocForce.Application.DTOs.User;
-using DocForce.Domain.Entities;
-using System.Security.Claims;
+﻿using DocForce.Domain.Users;
 
 namespace DocForce.Application.Interfaces.Services;
 

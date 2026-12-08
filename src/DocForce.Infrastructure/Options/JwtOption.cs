@@ -8,4 +8,6 @@ public class JwtOption
     public string Audience { get; set; } = string.Empty;
     public int AccessTokenExpirationMinutes { get; set; }
     public int RefreshTokenExpirationDays { get; set; }
+    public int CleanPeriodHours { get; set; }
+    public int RevokeThreshold { get; set; }
 }

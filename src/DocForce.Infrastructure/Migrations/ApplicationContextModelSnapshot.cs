@@ -22,7 +22,7 @@ namespace DocForce.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Community", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Aggregates.Community", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -49,7 +49,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.ToTable("Communities");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Document", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.Member", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -61,8 +61,108 @@ namespace DocForce.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CurrentVersionId")
+                    b.Property<DateTime?>("LeftAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserId", "CommunityId")
+                        .IsUnique();
+
+                    b.ToTable("Members");
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.PermissionRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PermissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PermissionId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PermissionId1");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("PermissionId", "RoleId")
+                        .IsUnique();
+
+                    b.ToTable("PermissionRoles");
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CommunityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommunityId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Documents.Aggregates.Document", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CommunityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CurrentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CurrentVersionNumber")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -87,10 +187,60 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("CommunityId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("Document");
+                    b.ToTable("Documents");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Member", b =>
+            modelBuilder.Entity("DocForce.Domain.Documents.Entities.VersionDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ParentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProposalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ParentVersionId");
+
+                    b.HasIndex("ProposalId");
+
+                    b.HasIndex("DocumentId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("VersionDocuments");
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Invitations.Aggregates.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -102,33 +252,17 @@ namespace DocForce.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.Property<int?>("MaxUses")
+                        .HasColumnType("integer");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("CommunityId");
-
-                    b.HasIndex("UserId", "CommunityId")
-                        .IsUnique();
-
-                    b.ToTable("Members");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.MemberRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("MemberId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
@@ -136,17 +270,21 @@ namespace DocForce.Infrastructure.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("UsedCount")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
+
+                    b.HasIndex("CreatedBy");
 
                     b.HasIndex("RoleId");
 
-                    b.HasIndex("MemberId", "RoleId")
-                        .IsUnique();
-
-                    b.ToTable("MemberRoles");
+                    b.ToTable("Invitations");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Permission", b =>
+            modelBuilder.Entity("DocForce.Domain.Permissions.Aggregates.Permission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -202,36 +340,17 @@ namespace DocForce.Infrastructure.Migrations
                             CreatedAt = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "group.manage",
                             UpdatedAt = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("01a24725-085d-769c-8c01-8ed62948bda1"),
+                            CreatedAt = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "member.manage",
+                            UpdatedAt = new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.PermissionRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("PermissionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PermissionId", "RoleId")
-                        .IsUnique();
-
-                    b.ToTable("PermissionRoles");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.Proposal", b =>
+            modelBuilder.Entity("DocForce.Domain.Proposals.Aggregates.Proposal", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -284,10 +403,10 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("Status", "ExpiresAt");
 
-                    b.ToTable("Proposal");
+                    b.ToTable("Proposals");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.ProposalVote", b =>
+            modelBuilder.Entity("DocForce.Domain.Proposals.Entities.ProposalVote", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -322,75 +441,10 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "Decision");
 
-                    b.ToTable("ProposalVote");
+                    b.ToTable("ProposalVotes");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.RefreshToken", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsRevoked")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Token")
-                        .IsUnique();
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("RefreshTokens");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.Role", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CommunityId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CommunityId", "Name")
-                        .IsUnique();
-
-                    b.ToTable("Roles");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.User", b =>
+            modelBuilder.Entity("DocForce.Domain.Users.Aggregates.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -419,54 +473,44 @@ namespace DocForce.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.VersionDocument", b =>
+            modelBuilder.Entity("DocForce.Domain.Users.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DocumentId")
-                        .HasColumnType("uuid");
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("ParentVersionId")
-                        .HasColumnType("uuid");
+                    b.Property<bool>("IsRevoked")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
-                    b.Property<Guid>("ProposalId")
-                        .HasColumnType("uuid");
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Title")
+                    b.Property<string>("Token")
                         .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Version")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AuthorId");
-
-                    b.HasIndex("ParentVersionId");
-
-                    b.HasIndex("ProposalId");
-
-                    b.HasIndex("DocumentId", "Version")
+                    b.HasIndex("Token")
                         .IsUnique();
 
-                    b.ToTable("VersionDocument");
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("DocForce.Infrastructure.Common.Outbox.OutboxMessage", b =>
@@ -517,263 +561,207 @@ namespace DocForce.Infrastructure.Migrations
                     b.ToTable("OutboxMessages");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Community", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Aggregates.Community", b =>
                 {
-                    b.HasOne("DocForce.Domain.Entities.User", "Owner")
-                        .WithMany("OwnedCommunities")
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Owner");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.Document", b =>
-                {
-                    b.HasOne("DocForce.Domain.Entities.Community", "Community")
-                        .WithMany("Documents")
-                        .HasForeignKey("CommunityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.VersionDocument", "CurrentVersion")
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
                         .WithMany()
-                        .HasForeignKey("CurrentVersionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.User", "Owner")
-                        .WithMany("OwnedDocuments")
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Community");
-
-                    b.Navigation("CurrentVersion");
-
-                    b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Member", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.Member", b =>
                 {
-                    b.HasOne("DocForce.Domain.Entities.Community", "Community")
+                    b.HasOne("DocForce.Domain.Communities.Aggregates.Community", null)
                         .WithMany("Members")
                         .HasForeignKey("CommunityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DocForce.Domain.Entities.User", "User")
-                        .WithMany("Memberships")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Community");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.MemberRole", b =>
-                {
-                    b.HasOne("DocForce.Domain.Entities.Member", "Member")
-                        .WithMany("MemberRoles")
-                        .HasForeignKey("MemberId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.Role", "Role")
-                        .WithMany("MemberRoles")
+                    b.HasOne("DocForce.Domain.Communities.Entities.Role", "Role")
+                        .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Member");
-
-                    b.Navigation("Role");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.PermissionRole", b =>
-                {
-                    b.HasOne("DocForce.Domain.Entities.Permission", "Permission")
-                        .WithMany("PermissionRoles")
-                        .HasForeignKey("PermissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.Role", "Role")
-                        .WithMany("PermissionRoles")
-                        .HasForeignKey("PermissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Permission");
-
-                    b.Navigation("Role");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.Proposal", b =>
-                {
-                    b.HasOne("DocForce.Domain.Entities.User", "Author")
-                        .WithMany("AuthoredProposals")
-                        .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.VersionDocument", "BaseVersion")
-                        .WithMany("Proposals")
-                        .HasForeignKey("BaseVersionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.Document", "Document")
-                        .WithMany("Proposals")
-                        .HasForeignKey("DocumentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Author");
-
-                    b.Navigation("BaseVersion");
-
-                    b.Navigation("Document");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.ProposalVote", b =>
-                {
-                    b.HasOne("DocForce.Domain.Entities.Proposal", "Proposal")
-                        .WithMany("Votes")
-                        .HasForeignKey("ProposalId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DocForce.Domain.Entities.User", "User")
-                        .WithMany("Votes")
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Proposal");
-
-                    b.Navigation("User");
+                    b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.PermissionRole", b =>
                 {
-                    b.HasOne("DocForce.Domain.Entities.User", "User")
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("UserId")
+                    b.HasOne("DocForce.Domain.Permissions.Aggregates.Permission", null)
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.HasOne("DocForce.Domain.Permissions.Aggregates.Permission", null)
+                        .WithMany("PermissionRoles")
+                        .HasForeignKey("PermissionId1");
+
+                    b.HasOne("DocForce.Domain.Communities.Entities.Role", null)
+                        .WithMany("PermissionRoles")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Role", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.Role", b =>
                 {
-                    b.HasOne("DocForce.Domain.Entities.Community", "Community")
+                    b.HasOne("DocForce.Domain.Communities.Aggregates.Community", null)
                         .WithMany("Roles")
                         .HasForeignKey("CommunityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Community");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.VersionDocument", b =>
+            modelBuilder.Entity("DocForce.Domain.Documents.Aggregates.Document", b =>
                 {
-                    b.HasOne("DocForce.Domain.Entities.User", "Author")
-                        .WithMany("AuthoredVersions")
+                    b.HasOne("DocForce.Domain.Communities.Aggregates.Community", null)
+                        .WithMany()
+                        .HasForeignKey("CommunityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DocForce.Domain.Documents.Entities.VersionDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentVersionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Documents.Entities.VersionDocument", b =>
+                {
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("DocForce.Domain.Entities.Document", "Document")
+                    b.HasOne("DocForce.Domain.Documents.Aggregates.Document", null)
                         .WithMany("Versions")
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DocForce.Domain.Entities.VersionDocument", "ParentVersion")
-                        .WithMany("ChildVersions")
+                    b.HasOne("DocForce.Domain.Documents.Entities.VersionDocument", null)
+                        .WithMany()
                         .HasForeignKey("ParentVersionId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("DocForce.Domain.Entities.Proposal", "Proposal")
+                    b.HasOne("DocForce.Domain.Proposals.Aggregates.Proposal", null)
                         .WithMany()
                         .HasForeignKey("ProposalId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Invitations.Aggregates.Invitation", b =>
+                {
+                    b.HasOne("DocForce.Domain.Communities.Aggregates.Community", null)
+                        .WithMany()
+                        .HasForeignKey("CommunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Author");
-
-                    b.Navigation("Document");
-
-                    b.Navigation("ParentVersion");
-
-                    b.Navigation("Proposal");
+                    b.HasOne("DocForce.Domain.Communities.Entities.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Community", b =>
+            modelBuilder.Entity("DocForce.Domain.Proposals.Aggregates.Proposal", b =>
                 {
-                    b.Navigation("Documents");
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
+                    b.HasOne("DocForce.Domain.Documents.Entities.VersionDocument", null)
+                        .WithMany()
+                        .HasForeignKey("BaseVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DocForce.Domain.Documents.Aggregates.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Proposals.Entities.ProposalVote", b =>
+                {
+                    b.HasOne("DocForce.Domain.Proposals.Aggregates.Proposal", null)
+                        .WithMany("Votes")
+                        .HasForeignKey("ProposalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Users.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("DocForce.Domain.Users.Aggregates.User", null)
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DocForce.Domain.Communities.Aggregates.Community", b =>
+                {
                     b.Navigation("Members");
 
                     b.Navigation("Roles");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Document", b =>
+            modelBuilder.Entity("DocForce.Domain.Communities.Entities.Role", b =>
                 {
-                    b.Navigation("Proposals");
+                    b.Navigation("PermissionRoles");
+                });
 
+            modelBuilder.Entity("DocForce.Domain.Documents.Aggregates.Document", b =>
+                {
                     b.Navigation("Versions");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Member", b =>
-                {
-                    b.Navigation("MemberRoles");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.Permission", b =>
+            modelBuilder.Entity("DocForce.Domain.Permissions.Aggregates.Permission", b =>
                 {
                     b.Navigation("PermissionRoles");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Proposal", b =>
+            modelBuilder.Entity("DocForce.Domain.Proposals.Aggregates.Proposal", b =>
                 {
                     b.Navigation("Votes");
                 });
 
-            modelBuilder.Entity("DocForce.Domain.Entities.Role", b =>
+            modelBuilder.Entity("DocForce.Domain.Users.Aggregates.User", b =>
                 {
-                    b.Navigation("MemberRoles");
-
-                    b.Navigation("PermissionRoles");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.User", b =>
-                {
-                    b.Navigation("AuthoredProposals");
-
-                    b.Navigation("AuthoredVersions");
-
-                    b.Navigation("Memberships");
-
-                    b.Navigation("OwnedCommunities");
-
-                    b.Navigation("OwnedDocuments");
-
                     b.Navigation("RefreshTokens");
-
-                    b.Navigation("Votes");
-                });
-
-            modelBuilder.Entity("DocForce.Domain.Entities.VersionDocument", b =>
-                {
-                    b.Navigation("ChildVersions");
-
-                    b.Navigation("Proposals");
                 });
 #pragma warning restore 612, 618
         }

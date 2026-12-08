@@ -25,6 +25,7 @@ public static class IServiceCollectionExtensions
     {
         services.AddPipelineBehavior(typeof(LoggingBehavior<,>));
         services.AddPipelineBehavior(typeof(ValidationBehavior<,>));
+        services.AddPipelineBehavior(typeof(TransactionBehavior<,>));
     }
 
     internal static IServiceCollection AddDispatcher(this IServiceCollection services, Assembly assembly)

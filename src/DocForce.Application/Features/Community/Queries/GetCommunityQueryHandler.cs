@@ -1,8 +1,8 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.DTOs.Community;
-using DocForce.Application.Interfaces.Repositories;
+using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors.Common;
+using DocForce.Domain.Common.Errors;
 
 namespace DocForce.Application.Features.Community.Queries;
 
@@ -12,20 +12,20 @@ public record GetCommunityQuery(
 
 internal class GetCommunityQueryHandler : IRequestHandler<GetCommunityQuery, Result<CommunityDTO>>
 {
-    private readonly ICommunityRepository _communityRepository;
+    private readonly IReadCommunityService _readCommunityService;
     
-    public GetCommunityQueryHandler(ICommunityRepository communityRepository)
+    public GetCommunityQueryHandler(IReadCommunityService readCommunityService)
     {
-        _communityRepository = communityRepository;
+        _readCommunityService = readCommunityService;
     }
 
     public async ValueTask<Result<CommunityDTO>> Handle(GetCommunityQuery request, CancellationToken cancellationToken = default)
     {
-        var community = await _communityRepository.GetById(request.CommunityId, cancellationToken);
+        var community = await _readCommunityService.GetById(request.CommunityId, cancellationToken);
 
         if (community == null)
             return Result.Failure<CommunityDTO>(new NotFoundError("Community.NotFound", "Community not founded"));
 
-        return new CommunityDTO(community.Id, community.Name, community.OwnerId);
+        return community;
     }
 }

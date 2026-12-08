@@ -1,11 +1,10 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.DTOs.Common;
 using DocForce.Application.DTOs.Community;
-using DocForce.Application.Interfaces.Repositories;
-using DocForce.Domain.Common;
+using DocForce.Application.Interfaces.Services;
 using DocForce.Share;
 
-namespace DocForce.Application.Features.Communities.Queries;
+namespace DocForce.Application.Features.Community.Queries;
 
 public record class SearchCommunityQuery(
     string? Search,
@@ -14,11 +13,11 @@ public record class SearchCommunityQuery(
 
 public class SearchCommunityQueryHandler : IRequestHandler<SearchCommunityQuery, PagedResult<CommunitySearchListItem>>
 {
-    private readonly ICommunityRepository _communityRepository;
+    private readonly IReadCommunityService _readCommunityService;
 
-    public SearchCommunityQueryHandler(ICommunityRepository communityRepository)
+    public SearchCommunityQueryHandler(IReadCommunityService readCommunityService)
     {
-        _communityRepository = communityRepository;
+        _readCommunityService = readCommunityService;
     }
 
     public async ValueTask<PagedResult<CommunitySearchListItem>> Handle(
@@ -33,6 +32,6 @@ public class SearchCommunityQueryHandler : IRequestHandler<SearchCommunityQuery,
             _ => request.PageSize
         };
 
-        return await _communityRepository.Search(request.Search, pageNumber, pageSize, cancellationToken);
+        return await _readCommunityService.Search(request.Search, pageNumber, pageSize, cancellationToken);
     }
 }

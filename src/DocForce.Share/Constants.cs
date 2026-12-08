@@ -34,6 +34,11 @@ public static class Constants
     #endregion
     #region VersionDocument
     public const int DocumentVersionTitleMaxLength = 128;
+    public const int DocumentVersionTitleMinLength = 1;
+    public const int DocumentVersionContentMaxLength = 8000;
+    #endregion
+    #region Invitation
+    public const int DefaultExpiresInDays = 7;
     #endregion
 
     #region Outbox Constants

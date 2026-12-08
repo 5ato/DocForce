@@ -1,4 +1,4 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Communities;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -18,12 +18,15 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
             .IsRequired()
             .HasMaxLength(Constants.RoleNameMaxLength);
 
-        builder.HasOne(r => r.Community)
-            .WithMany(c => c.Roles)
-            .HasForeignKey(r => r.CommunityId)
+        builder.HasMany(r => r.PermissionRoles)
+            .WithOne()
+            .HasForeignKey(r => r.RoleId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(r => new { r.CommunityId, r.Name })
             .IsUnique();
+
+        builder.Navigation(r => r.PermissionRoles)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

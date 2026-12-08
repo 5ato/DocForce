@@ -3,7 +3,10 @@ using DocForce.Domain.Common;
 using DocForce.Infrastructure.Common.Outbox;
 using DocForce.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
+using System.Data;
 using System.Text.Json;
 
 namespace DocForce.Infrastructure.Common;
@@ -12,11 +15,29 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly ApplicationContext _context;
     private readonly ILogger<UnitOfWork> _log;
+    private IDbContextTransaction _transaction;
 
     public UnitOfWork(ILogger<UnitOfWork> log, ApplicationContext context)
     {
         _log = log;
         _context = context;
+    }
+
+    public async Task BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+    {
+        _transaction = await _context.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
+    }
+
+    public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (_transaction != null)
+            await _transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (_transaction != null)
+            await _transaction.RollbackAsync(cancellationToken);
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

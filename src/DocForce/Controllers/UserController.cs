@@ -5,7 +5,6 @@ using DocForce.Application.Features.User.Commands;
 using DocForce.Application.Features.User.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace DocForce.API.Controllers;
 

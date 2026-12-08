@@ -1,4 +1,6 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Communities;
+using DocForce.Domain.Documents;
+using DocForce.Domain.Users;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -21,27 +23,37 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
             .IsRequired()
             .HasMaxLength(Constants.DocumentSlugMaxLength);
 
-        builder.Property(d => d.CurrentVersionId)
+        builder.Property(d => d.CurrentVersionId);
+
+        builder.Property(d => d.CurrentVersionNumber)
             .IsRequired();
 
         builder.Property(d => d.DeletedAt);
 
-        builder.HasOne(d => d.Owner)
-            .WithMany(u => u.OwnedDocuments)
+        builder.HasOne<User>()
+            .WithMany()
             .HasForeignKey(d => d.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(d => d.Community)
-            .WithMany(c => c.Documents)
+        builder.HasOne<Community>()
+            .WithMany()
             .HasForeignKey(d => d.CommunityId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(d => d.CurrentVersion)
+        builder.HasMany(d => d.Versions)
+            .WithOne()
+            .HasForeignKey(d => d.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<VersionDocument>()
             .WithMany()
             .HasForeignKey(d => d.CurrentVersionId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasIndex(d => new { d.CommunityId, d.Slug })
             .IsUnique();
+
+        builder.Navigation(d => d.Versions)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

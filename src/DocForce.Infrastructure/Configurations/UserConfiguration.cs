@@ -1,4 +1,4 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Users;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -20,5 +20,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(c => c.Username)
             .IsUnique();
+
+        builder.HasMany(c => c.RefreshTokens)
+            .WithOne()
+            .HasForeignKey(rt => rt.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(c => c.RefreshTokens)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

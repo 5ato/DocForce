@@ -1,0 +1,20 @@
+﻿using DocForce.Domain.Common;
+
+namespace DocForce.Domain.Invitations;
+
+public class InvitationError : BaseError
+{
+    public InvitationError(string code, string description, ErrorType errorType) : base(code, description, errorType)
+    {
+    }
+
+    public static InvitationError IncorrectExpiresAt() => new (
+        "Invitation.ExpiresAt",
+        "ExpiresAt must be greater than now",
+        ErrorType.BadRequest);
+
+    public static InvitationError IncorrectMaxUses() => new(
+        "Invitation.MaxUses",
+        "MaxUses must be greater than 0",
+        ErrorType.BadRequest);
+}

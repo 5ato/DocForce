@@ -1,8 +1,8 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.Interfaces;
-using DocForce.Application.Interfaces.Repositories;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors.Common;
+using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Users;
 
 namespace DocForce.Application.Features.User.Commands;
 
@@ -25,7 +25,7 @@ public class ChangeUserCommandHandler : IRequestHandler<ChangeUserCommand, Resul
 
     public async ValueTask<Result> Handle(ChangeUserCommand request, CancellationToken cancellationToken = default)
     {
-        var user = await _userRepository.GetById(request.UserId, cancellationToken);
+        var user = await _userRepository.GetUserById(request.UserId, cancellationToken);
         if (user == null)
             return Result.Failure(new NotFoundError("User.NotFound", "User not found"));
 

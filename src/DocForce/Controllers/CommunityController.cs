@@ -2,10 +2,15 @@
 using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.DTOs.Community;
-using DocForce.Application.Features.Communities.Queries;
+using DocForce.Application.DTOs.Document;
+using DocForce.Application.DTOs.Invitation;
 using DocForce.Application.Features.Community.Commands;
 using DocForce.Application.Features.Community.Queries;
-using DocForce.Domain.Entities;
+using DocForce.Application.Features.Documents.Commands;
+using DocForce.Application.Features.Documents.Queries;
+using DocForce.Application.Features.Invitations.Commands;
+using DocForce.Application.Features.Invitations.Queries;
+using DocForce.Domain.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,11 +53,13 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize]
     public async Task<IActionResult> GetMyCommunities(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
         var ownerId = User.GetUserId();
 
-        var result = await _sender.Send(new GetMyCommunitiesQuery(ownerId), cancellationToken);
+        var result = await _sender.Send(new GetMyCommunitiesQuery(ownerId, page, pageSize), cancellationToken);
 
         return result.ToActionResult();
     }
@@ -77,7 +84,7 @@ public class CommunityController : ControllerBase
         [FromBody] CommunityChangeRequest request,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(new ChangeCommunityCommand(communityId, request.Name));
+        var result = await _sender.Send(new ChangeCommunityCommand(communityId, request.Name), cancellationToken);
 
         return result.ToActionResult();
     }
@@ -96,13 +103,160 @@ public class CommunityController : ControllerBase
         return result.ToActionResult();
     }
 
-    [HttpPost]
-    [Route("add/")]
-    public async Task<IActionResult> AddMember(
-        [FromBody] AddMemberInCommunityCommand command,
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{communityId:guid}/members")]
+    public async Task<IActionResult> GetMembers(
+        [FromRoute] Guid communityId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(command, cancellationToken);
+        var result = await _sender.Send(new GetMembersWithRoleQuery(communityId, page, pageSize), cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPatch]
+    [RequirePermission(Permission.MemberManage)]
+    [Route("{communityId:guid}/members/{memberId:guid}")]
+    public async Task<IActionResult> ChangeMemberRole(
+        [FromBody] ChangeMemberRoleRequest request,
+        [FromRoute] Guid communityId,
+        [FromRoute] Guid memberId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new ChangeMemberRoleCommand(communityId, memberId, request.RoleId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpDelete]
+    [RequirePermission(Permission.MemberManage)]
+    [Route("{communityId:guid}/members/{memberId:guid}")]
+    public async Task<IActionResult> ExcludeMember(
+        [FromRoute] Guid communityId,
+        [FromRoute] Guid memberId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new ExcludeMemberCommand(communityId, memberId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpDelete]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{communityId:guid}/members/me")]
+    public async Task<IActionResult> LeaveFromCommunity(
+        [FromRoute] Guid communityId,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = User.GetUserId();
+
+        var result = await _sender.Send(new LeaveFromCommunityCommand(communityId, userId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{communityId:guid}/roles")]
+    public async Task<IActionResult> RolesWithPermissions(
+        [FromRoute] Guid communityId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new RolesWithPermissionsQuery(communityId, page, pageSize), cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [RequirePermission(Permission.MemberManage)]
+    [Route("{communityId:guid}/invitations")]
+    public async Task<IActionResult> CreateInvitation(
+        [FromRoute] Guid communityId,
+        [FromBody] CreateInvitationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(
+            new CreateInvitationCommand(
+                communityId,
+                request.RoleId,
+                request.ExpiresAt,
+                request.MaxUses,
+                User.GetUserId()),
+            cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [RequirePermission(Permission.MemberManage)]
+    [Route("{communityId:guid}/invitations")]
+    public async Task<IActionResult> GetInvitations(
+        [FromRoute] Guid communityId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetInvitationsQuery(communityId, page, pageSize), cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpDelete]
+    [RequirePermission(Permission.MemberManage)]
+    [Route("{communityId:guid}/invitations/{invitationId:guid}")]
+    public async Task<IActionResult> RevokeInvitation(
+        [FromRoute] Guid communityId,
+        [FromRoute] Guid invitationId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new RevokeInvitationCommand(communityId, invitationId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{communityId:guid}/documents")]
+    public async Task<IActionResult> GetDocuments(
+        [FromRoute] Guid communityId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetDocumentsQuery(communityId, page, pageSize), cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [RequirePermission(Permission.DocumentCreate)]
+    [Route("{communityId:guid}/documents")]
+    public async Task<IActionResult> CreateDocument(
+        [FromRoute] Guid communityId,
+        [FromBody] DocumentCreateRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(
+            new CreateDocumentCommand(communityId, User.GetUserId(), request.Slug, request.Title, request.Content),
+            cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [Authorize("CommunityMemberOnly")]
+    [Route("{communityId:guid}/documents/by-slug/{slug}")]
+    public async Task<IActionResult> GetDocumentBySlug(
+        [FromRoute] Guid communityId,
+        [FromRoute] string slug,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetDocumentBySlugQuery(communityId, slug), cancellationToken);
 
         return result.ToActionResult();
     }

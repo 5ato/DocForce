@@ -1,7 +1,7 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.DTOs.Common;
 using DocForce.Application.DTOs.Community;
-using DocForce.Application.Interfaces.Repositories;
+using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Common;
 using DocForce.Share;
 
@@ -14,11 +14,11 @@ public record GetMyCommunitiesQuery(
 
 public class GetMyCommunitiesQueryHandler : IRequestHandler<GetMyCommunitiesQuery, Result<PagedResult<CommunityDTO>>>
 {
-    private readonly ICommunityRepository _communityRepository;
+    private readonly IReadCommunityService _readCommunityService;
     
-    public GetMyCommunitiesQueryHandler(ICommunityRepository communityRepository)
+    public GetMyCommunitiesQueryHandler(IReadCommunityService readCommunityService)
     {
-        _communityRepository = communityRepository;
+        _readCommunityService = readCommunityService;
     }
 
     public async ValueTask<Result<PagedResult<CommunityDTO>>> Handle(GetMyCommunitiesQuery request, CancellationToken cancellationToken = default)
@@ -31,6 +31,6 @@ public class GetMyCommunitiesQueryHandler : IRequestHandler<GetMyCommunitiesQuer
             _ => request.PageSize
         };
 
-        return await _communityRepository.GetAllByOwnerId(request.OwnerId, pageNumber, pageSize, cancellationToken);
+        return await _readCommunityService.GetAllByOwnerId(request.OwnerId, pageNumber, pageSize, cancellationToken);
     }
 }

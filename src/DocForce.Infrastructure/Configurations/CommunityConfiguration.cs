@@ -1,4 +1,5 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Communities;
+using DocForce.Domain.Users;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -18,9 +19,25 @@ public class CommunityConfiguration : IEntityTypeConfiguration<Community>
             .IsRequired()
             .HasMaxLength(Constants.CommunityNameMaxLength);
 
-        builder.HasOne(c => c.Owner)
-            .WithMany(u => u.OwnedCommunities)
+        builder.HasOne<User>()
+            .WithMany()
             .HasForeignKey(c => c.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(c => c.Members)
+            .WithOne()
+            .HasForeignKey(m => m.CommunityId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(c => c.Roles)
+            .WithOne()
+            .HasForeignKey(r => r.CommunityId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(c => c.Members)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.Navigation(c => c.Roles)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

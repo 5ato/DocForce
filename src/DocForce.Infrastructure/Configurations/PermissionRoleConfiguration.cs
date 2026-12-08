@@ -1,4 +1,5 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Communities;
+using DocForce.Domain.Permissions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -16,13 +17,8 @@ public class PermissionRoleConfiguration : IEntityTypeConfiguration<PermissionRo
         builder.Property(pr => pr.RoleId)
             .IsRequired();
 
-        builder.HasOne(pr => pr.Permission)
-            .WithMany(p => p.PermissionRoles)
-            .HasForeignKey(pr => pr.PermissionId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(pr => pr.Role)
-            .WithMany(r => r.PermissionRoles)
+        builder.HasOne<Permission>()
+            .WithMany()
             .HasForeignKey(pr => pr.PermissionId)
             .OnDelete(DeleteBehavior.Cascade);
 

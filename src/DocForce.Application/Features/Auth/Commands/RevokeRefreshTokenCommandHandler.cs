@@ -1,36 +1,39 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.Interfaces;
-using DocForce.Application.Interfaces.Repositories;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors.Common;
+using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Users;
 
 namespace DocForce.Application.Features.Auth.Commands;
 
 public record RevokeRefreshTokenCommand(
-    string rawRefreshToken) : IRequest<Result>;
+    string RawRefreshToken) : IRequest<Result>;
 
 public class RevokeRefreshTokenCommandHandler : IRequestHandler<RevokeRefreshTokenCommand, Result>
 {
-    private readonly IRefreshTokenRepository _refreshTokenRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public RevokeRefreshTokenCommandHandler(
-        IRefreshTokenRepository refreshTokenRepository,
+        IUserRepository userRepository,
         IUnitOfWork unitOfWork)
     {
-        _refreshTokenRepository = refreshTokenRepository;
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async ValueTask<Result> Handle(RevokeRefreshTokenCommand request, CancellationToken cancellationToken = default)
     {
-        var refreshToken = await _refreshTokenRepository.GetByToken(request.rawRefreshToken);
+        var user = await _userRepository.GetByRefreshToken(request.RawRefreshToken, cancellationToken);
 
-        if (refreshToken == null)
-            return Result.Failure(new NotFoundError("RefreshToken.NotFound", "This refresh token don't exist"));
+        if (user == null)
+            return Result.Failure(new UnauthorizedError("RefreshToken.Unauthorized", "Invalid refresh token"));
 
-        refreshToken.RevokeToken();
-        await _unitOfWork.SaveEntitiesAsync();
+        var revokeRefreshTokenResult = user.RevokeRefreshToken(request.RawRefreshToken);
+        if (revokeRefreshTokenResult.IsFailure)
+            return revokeRefreshTokenResult;
+
+        await _unitOfWork.SaveEntitiesAsync(cancellationToken);
 
         return Result.Success();
     }

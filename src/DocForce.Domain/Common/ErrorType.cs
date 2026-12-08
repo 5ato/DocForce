@@ -6,5 +6,6 @@ public enum ErrorType
     Conflict,
     Validation,
     BadRequest,
+    Unauthorized,
     Unexpected
 }

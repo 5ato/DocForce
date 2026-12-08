@@ -1,4 +1,6 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Documents;
+using DocForce.Domain.Proposals;
+using DocForce.Domain.Users;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -30,25 +32,19 @@ public class VersionDocumentConfiguration : IEntityTypeConfiguration<VersionDocu
 
         builder.Property(v => v.ParentVersionId);
 
-        builder.Property(v => v.ProposalId)
-            .IsRequired();
+        builder.Property(v => v.ProposalId);
 
-        builder.HasOne(v => v.Document)
-            .WithMany(d => d.Versions)
-            .HasForeignKey(v => v.DocumentId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(c => c.Author)
-            .WithMany(u => u.AuthoredVersions)
+        builder.HasOne<User>()
+            .WithMany()
             .HasForeignKey(u => u.AuthorId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(v => v.ParentVersion)
-            .WithMany(v => v.ChildVersions)
+        builder.HasOne<VersionDocument>()
+            .WithMany()
             .HasForeignKey(v => v.ParentVersionId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(v => v.Proposal)
+        builder.HasOne<Proposal>()
             .WithMany()
             .HasForeignKey(v => v.ProposalId)
             .OnDelete(DeleteBehavior.Restrict);

@@ -1,4 +1,4 @@
-﻿using DocForce.Application.Features.Communities.Queries;
+﻿using DocForce.Application.Features.Community.Queries;
 using DocForce.Share;
 using FluentValidation;
 

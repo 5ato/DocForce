@@ -1,5 +1,5 @@
 ﻿using DocForce.API.Extensions;
-using DocForce.Application.Interfaces.Repositories;
+using DocForce.Domain.Communities;
 using Microsoft.AspNetCore.Authorization;
 
 namespace DocForce.API.AuthorizationHandlers;

@@ -1,8 +1,9 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
 using DocForce.Application.Interfaces;
-using DocForce.Application.Interfaces.Repositories;
 using DocForce.Domain.Common;
-using DocForce.Domain.Errors.Common;
+using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Communities;
+using DocForce.Domain.Users;
 
 namespace DocForce.Application.Features.Community.Commands;
 
@@ -28,8 +29,8 @@ internal class DeleteCommunityCommandHandler : IRequestHandler<DeleteCommunityCo
 
     public async ValueTask<Result> Handle(DeleteCommunityCommand request, CancellationToken cancellationToken = default)
     {
-        var owner = await _userRepository.GetById(request.OwnerId, cancellationToken);
-        if (owner == null)
+        var owner = await _userRepository.UserExistById(request.OwnerId, cancellationToken);
+        if (!owner)
             return Result.Failure(new NotFoundError("User.NotFound", "User not found"));
 
         var community = await _communityRepository.GetById(request.CommunityId, cancellationToken);

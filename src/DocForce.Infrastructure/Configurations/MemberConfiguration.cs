@@ -1,4 +1,5 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Communities;
+using DocForce.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -16,14 +17,16 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
         builder.Property(m => m.CommunityId)
             .IsRequired();
 
-        builder.HasOne(m => m.User)
-            .WithMany(u => u.Memberships)
-            .HasForeignKey(m => m.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(m => m.LeftAt);
 
-        builder.HasOne(m => m.Community)
-            .WithMany(c => c.Members)
-            .HasForeignKey(m => m.CommunityId)
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(m => m.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(m => m.Role)
+            .WithMany()
+            .HasForeignKey(m => m.RoleId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(m => new { m.UserId, m.CommunityId })

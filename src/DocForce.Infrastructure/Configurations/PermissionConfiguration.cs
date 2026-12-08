@@ -1,4 +1,4 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Permissions;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

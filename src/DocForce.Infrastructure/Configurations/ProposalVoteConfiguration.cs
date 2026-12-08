@@ -1,4 +1,5 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Proposals;
+using DocForce.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -25,13 +26,8 @@ public class ProposalVoteConfiguration : IEntityTypeConfiguration<ProposalVote>
 
         builder.Property(pv => pv.DecidedAt);
 
-        builder.HasOne(pv => pv.Proposal)
-            .WithMany(p => p.Votes)
-            .HasForeignKey(pv => pv.ProposalId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(pv => pv.User)
-            .WithMany(u => u.Votes)
+        builder.HasOne<User>()
+            .WithMany()
             .HasForeignKey(pv => pv.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 

@@ -1,5 +1,5 @@
 ﻿using DocForce.API.Extensions;
-using DocForce.Application.Interfaces.Repositories;
+using DocForce.Domain.Communities;
 using Microsoft.AspNetCore.Authorization;
 
 namespace DocForce.API.AuthorizationHandlers;
@@ -9,14 +9,14 @@ public class CommunityMemberRequirement : IAuthorizationRequirement;
 public class CommunityMemberHandler : AuthorizationHandler<CommunityMemberRequirement>
 {
     private readonly IHttpContextAccessor _accessor;
-    private readonly IMemberRepository _memberRepository;
+    private readonly ICommunityRepository _communityRepository;
 
     public CommunityMemberHandler(
         IHttpContextAccessor accessor,
-        IMemberRepository memberRepository)
+        ICommunityRepository memberRepository)
     {
         _accessor = accessor;
-        _memberRepository = memberRepository;
+        _communityRepository = memberRepository;
     }
 
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, CommunityMemberRequirement requirement)
@@ -31,7 +31,7 @@ public class CommunityMemberHandler : AuthorizationHandler<CommunityMemberRequir
 
         var userId = httpContext.User.GetUserId();
 
-        var isMember = await _memberRepository.ExistsAsync(userId, communityId);
+        var isMember = await _communityRepository.ExistsMemberAsync(userId, communityId);
         if (isMember)
             context.Succeed(requirement);
     }

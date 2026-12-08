@@ -1,4 +1,4 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,11 +21,6 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 
         builder.Property(c => c.IsRevoked)
             .HasDefaultValue(false);
-
-        builder.HasOne(c => c.User)
-            .WithMany(c => c.RefreshTokens)
-            .HasForeignKey(c => c.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(c => c.Token)
             .IsUnique();

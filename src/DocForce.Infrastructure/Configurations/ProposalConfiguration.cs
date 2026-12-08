@@ -1,4 +1,6 @@
-﻿using DocForce.Domain.Entities;
+﻿using DocForce.Domain.Documents;
+using DocForce.Domain.Proposals;
+using DocForce.Domain.Users;
 using DocForce.Share;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -40,23 +42,26 @@ public class ProposalConfiguration : IEntityTypeConfiguration<Proposal>
 
         builder.Property(p => p.ClosedAt);
 
-        builder.HasOne(p => p.Document)
-            .WithMany(d => d.Proposals)
+        builder.HasOne<Document>()
+            .WithMany()
             .HasForeignKey(p => p.DocumentId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(p => p.BaseVersion)
-            .WithMany(v => v.Proposals)
+        builder.HasOne<VersionDocument>()
+            .WithMany()
             .HasForeignKey(p => p.BaseVersionId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(p => p.Author)
-            .WithMany(u => u.AuthoredProposals)
+        builder.HasOne<User>()
+            .WithMany()
             .HasForeignKey(u => u.AuthorId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(p => new { p.DocumentId, p.Status });
 
         builder.HasIndex(p => new { p.Status, p.ExpiresAt });
+
+        builder.Navigation(p => p.Votes)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
