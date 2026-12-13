@@ -13,7 +13,7 @@ public record InvitationDTO(
     DateTime CreatedAt,
     Guid CreatedBy);
 
-public record DetailInvitationDTO(
+public record InvitationDetailDTO(
     Guid Id,
     CommunityDTO Community,
     RoleDTO Role,

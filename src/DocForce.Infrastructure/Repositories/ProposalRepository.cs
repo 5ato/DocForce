@@ -31,4 +31,13 @@ public class ProposalRepository(ApplicationContext context) : IProposalRepositor
             .Where(p => p.DocumentId == documentId && p.Status == ProposalStatus.Open)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<List<Proposal>> ListOpenByVoter(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Proposals
+            .Include(p => p.Votes)
+            .Where(p => p.Status == ProposalStatus.Open 
+                    && p.Votes.Any(v => v.UserId == userId && v.Decision == VoteDecision.Pending))
+            .ToListAsync(cancellationToken);
+    }
 }

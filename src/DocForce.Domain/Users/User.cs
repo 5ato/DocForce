@@ -1,5 +1,6 @@
 ﻿using DocForce.Domain.Common;
 using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Extensions;
 using DocForce.Share;
 
 namespace DocForce.Domain.Users;
@@ -25,8 +26,10 @@ public class User : AggregateRoot
 
     public Result SetUsername(string username)
     {
-        if (string.IsNullOrEmpty(username) || string.IsNullOrWhiteSpace(username))
+        if (username.IsEmpty())
             return Result.Failure(UserError.NameRequired());
+
+        username = username.Trim();
 
         if (username.Length > Constants.UsernameMaxLength)
             return Result.Failure(UserError.UsernameTooLong());
@@ -42,7 +45,7 @@ public class User : AggregateRoot
 
     public Result RevokeRefreshToken(string rawToken)
     {
-        var existing = _refreshTokens.SingleOrDefault(r => r.Token == rawToken);
+        var existing = _refreshTokens.FirstOrDefault(r => r.Token == rawToken);
         if (existing == null)
             return Result.Failure(new UnauthorizedError("RefreshToken.Unauthorized", "Invalid refresh token"));
 
@@ -56,14 +59,19 @@ public class User : AggregateRoot
 
     public Result AddRefreshToken(RefreshToken refreshToken)
     {
+        if (refreshToken.UserId != Id)
+            return Result.Failure(new UnauthorizedError("RefreshToken.Unauthorized", "Is not yours"));
+
         _refreshTokens.Add(refreshToken);
         return Result.Success();
     }
 
     public static Result<User> Create(string username, string passwordHash)
     {
-        if (string.IsNullOrEmpty(username) || string.IsNullOrWhiteSpace(username))
+        if (username.IsEmpty())
             return Result.Failure<User>(UserError.NameRequired());
+
+        username = username.Trim();
 
         if (username.Length > Constants.UsernameMaxLength)
             return Result.Failure<User>(UserError.UsernameTooLong());

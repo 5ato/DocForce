@@ -161,7 +161,7 @@ DocForce.Domain/
 **`VoteDecision`** (integer, порядок): `Pending=0`, `Approve=1`, `Reject=2`.
 
 ### 5.5. Invitation (агрегат)
-`Id`, `CommunityId`, `RoleId` (роль, которую получит вступивший), `Token` или производное от него значение, `ExpiresAt` (может быть null), `MaxUses` (может быть null), `UsedCount`, `RevokedAt`, `CreatedBy`, `CreatedAt`.
+`Id`, `CommunityId`, `RoleId` (роль, которую получит вступивший), `Token` или производное от него значение, `ExpiresAt`, `MaxUses` (может быть null), `UsedCount`, `RevokedAt`, `CreatedBy`, `CreatedAt`.
 Приглашение действует, если оно не отозвано, не истекло и лимит использований не исчерпан. Приглашение привязано к ссылке, а не к человеку: вступает тот, кто открыл ссылку и принял её.
 
 ### 5.6. Permission (справочник)

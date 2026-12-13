@@ -2,6 +2,14 @@
 
 namespace DocForce.Application.DTOs.Document;
 
+public record DocumentDTO(
+    Guid Id,
+    Guid OwnerId,
+    Guid CommunityId,
+    string Slug,
+    Guid? CurrentVersionId,
+    int CurrentVersionNumber);
+
 public record DocumentCreateRequest(
     string Slug,
     string Title,

@@ -3,7 +3,6 @@ using DocForce.Domain.Common;
 using DocForce.Infrastructure.Common.Outbox;
 using DocForce.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using System.Data;

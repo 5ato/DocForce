@@ -34,16 +34,15 @@ public class CreateCommunityCommandHandler : IRequestHandler<CreateCommunityComm
         if (!owner)
             return Result.Failure(new NotFoundError("User.NotFound", "User not founded"));
 
-        var countCommunities = await _communityRepository.GetCountCommunityPerUser(request.OwnerId, cancellationToken);
-        if (countCommunities >= Constants.MaxCommunitiesPerUser)
-            return Result.Failure(CommunityError.CommunitiesOverflow());
-
         var communityResult = Domain.Communities.Community.Create(request.Name, request.OwnerId);
-
         if (communityResult.IsFailure)
             return communityResult;
 
         var community = communityResult.Value;
+
+        var countCommunities = await _communityRepository.GetCountCommunityPerUser(request.OwnerId, cancellationToken);
+        if (countCommunities >= Constants.MaxCommunitiesPerUser)
+            return Result.Failure(CommunityError.CommunitiesOverflow());
 
         await _communityRepository.AddAsync(community, cancellationToken);
         await _unitOfWork.SaveEntitiesAsync(cancellationToken);

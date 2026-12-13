@@ -19,6 +19,8 @@ public class ProposalController(ISender sender) : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{proposalId:guid}")]
+    [ProducesResponseType<ProposalDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetProposal(
         [FromRoute] Guid proposalId,
         CancellationToken cancellationToken = default)
@@ -31,6 +33,10 @@ public class ProposalController(ISender sender) : ControllerBase
     [HttpPost]
     [RequirePermission(Permission.ProposalVote)]
     [Route("{proposalId:guid}/votes")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CastVote(
         [FromRoute] Guid proposalId,
         [FromBody] CastVoteRequest request,
@@ -45,6 +51,10 @@ public class ProposalController(ISender sender) : ControllerBase
     [HttpPost]
     [Authorize("ProposalAuthorOnly")]
     [Route("{proposalId:guid}/withdraw")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ProposalWithdraw(
         [FromRoute] Guid proposalId,
         CancellationToken cancellationToken = default)
@@ -57,6 +67,10 @@ public class ProposalController(ISender sender) : ControllerBase
     [HttpDelete]
     [Authorize("OwnerCommunityOnly")]
     [Route("{proposalId:guid}/voters/{voterId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RemoveVoter(
         [FromRoute] Guid proposalId,
         [FromRoute] Guid voterId,

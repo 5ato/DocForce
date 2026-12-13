@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+}
+
+/* ===== Токены: тёмная тема по умолчанию ===== */
+:root {
+  color-scheme: dark;
+  --bg:#0C0D0E; --surface:#141618; --sunken:#1C1F22;
+  --border:#2B2F34; --control:#6C737C;
+  --text:#F2F3F5; --muted:#A8AFB8;
+  --primary:#F2F3F5; --primary-hover:#D5D8DD; --on-primary:#0C0D0E;
+  --link:#5CCBEF; --focus:#5CCBEF;
+  --danger:#FF8A80; --danger-hover:#FFA69E; --on-danger:#240504; --danger-soft:#331716;
+  --success:#63D68F; --success-soft:#10291A;
+  --warning:#F5BD4F; --warning-soft:#2E230A;
+  --info:#5CCBEF; --info-soft:#0C2833;
+  --neutral:#A8AFB8; --neutral-soft:#202327;
+  --outdated:#BCA6FF; --outdated-soft:#231D3A;
+
+  --r-control:2px; --r-card:4px; --r-modal:6px;
+  --h-control:32px;
+  --font-ui:var(--font-plex-sans, "IBM Plex Sans"), system-ui, sans-serif;
+  --font-code:var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunken:#F4F5F6;
+  --border:#E1E3E6; --control:#80868F;
+  --text:#0C0D0E; --muted:#50565F;
+  --primary:#16181B; --primary-hover:#33373C; --on-primary:#FFFFFF;
+  --link:#006684; --focus:#007A9E;
+  --danger:#B81D13; --danger-hover:#91160E; --on-danger:#FFFFFF; --danger-soft:#FDECEA;
+  --success:#12683A; --success-soft:#E7F5EC;
+  --warning:#825000; --warning-soft:#FDF2DA;
+  --info:#006684; --info-soft:#E3F4F9;
+  --neutral:#50565F; --neutral-soft:#F0F1F3;
+  --outdated:#5B3FB5; --outdated-soft:#EFEBFC;
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:400 14px/20px var(--font-ui); }
+  a { color:var(--link); text-underline-offset:3px; }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+}
+
+@layer components {
+  .mono { font-family:var(--font-code); font-size:13px; }
+  .muted { color:var(--muted); font-size:13px; }
+
+  /* ===== Кнопки ===== */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:var(--h-control); padding:0 12px; border:1px solid transparent;
+    border-radius:var(--r-control); background:transparent; color:var(--text);
+    font:600 14px/1 var(--font-ui); text-decoration:none; cursor:pointer;
+    transition:background-color .12s; }
+  .btn:active:not(:disabled) { transform:translateY(1px); }
+  .btn-primary { background:var(--primary); color:var(--on-primary); }
+  .btn-primary:hover:not(:disabled) { background:var(--primary-hover); }
+  .btn-secondary { background:var(--surface); border-color:var(--control); }
+  .btn-secondary:hover:not(:disabled), .btn-ghost:hover:not(:disabled) { background:var(--sunken); }
+  .btn-danger { color:var(--danger); border-color:var(--danger); }
+  .btn-danger:hover:not(:disabled) { background:var(--danger-soft); }
+  .btn-danger-solid { background:var(--danger); color:var(--on-danger); }
+  .btn-danger-solid:hover:not(:disabled) { background:var(--danger-hover); }
+  .btn-icon { width:var(--h-control); padding:0; }
+  .btn:disabled { background:var(--sunken); color:var(--muted); border-color:var(--border); cursor:not-allowed; }
+
+  /* ===== Поля ===== */
+  .label { display:block; margin-bottom:4px; font-weight:500; }
+  .input { width:100%; min-height:var(--h-control); padding:5px 10px; background:var(--surface);
+    color:var(--text); border:1px solid var(--control); border-radius:var(--r-control);
+    font:400 14px/20px var(--font-ui); }
+  .input::placeholder { color:var(--muted); }
+  .input:hover:not(:disabled):not(:focus-visible):not([aria-invalid="true"]) { border-color:var(--muted); }
+  .input:focus-visible { border-color:var(--focus); outline-offset:0; }
+  .input[aria-invalid="true"] { border-color:var(--danger); box-shadow:inset 0 0 0 1px var(--danger); }
+  .input:disabled { background:var(--sunken); color:var(--muted); border-color:var(--border); }
+  .field-hint { margin-top:4px; color:var(--muted); font-size:13px; }
+  .field-error { margin-top:4px; color:var(--danger); font-size:13px; }
+  .editor { min-height:420px; padding:12px; font:400 14px/1.7 var(--font-code); resize:vertical; }
+
+  @media (pointer:coarse) {
+    .btn, .input { min-height:44px; }
+    .btn-icon { width:44px; }
+    .editor { min-height:320px; font-size:16px; }
+    input.input, select.input { font-size:16px; }
+  }
+
+  /* ===== Поверхности ===== */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); padding:24px; }
+  a.card { display:block; color:inherit; text-decoration:none; }
+  a.card:hover { border-color:var(--control); }
+  .modal { width:calc(100% - 32px); max-width:480px; margin:auto; padding:24px;
+    background:var(--surface); color:var(--text);
+    border:1px solid var(--control); border-radius:var(--r-modal); }
+  .modal::backdrop { background:rgb(0 0 0 / .6); }
+  .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:24px; }
+  .toast { position:fixed; right:16px; bottom:16px; z-index:20; max-width:360px; padding:12px 16px;
+    background:var(--sunken); border:1px solid var(--control); border-radius:var(--r-card); }
+
+  /* ===== Списки, таблицы, вкладки, меню ===== */
+  .row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:8px 16px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .table { width:100%; border-collapse:collapse; }
+  .table th { color:var(--muted); font-size:13px; font-weight:500; text-align:left; }
+  .table th, .table td { padding:10px 12px 10px 0; border-bottom:1px solid var(--border); }
+  .tabs { display:flex; gap:24px; border-bottom:1px solid var(--border); }
+  .tab { padding:8px 0; color:var(--muted); border-bottom:2px solid transparent;
+    margin-bottom:-1px; text-decoration:none; font-weight:500; }
+  .tab[aria-current="page"] { color:var(--text); border-bottom-color:var(--text); }
+  .nav-item { display:flex; align-items:center; gap:8px; padding:6px 12px;
+    border-radius:var(--r-control); color:var(--muted); text-decoration:none; }
+  .nav-item:hover { color:var(--text); background:var(--sunken); }
+  .nav-item[aria-current="page"] { color:var(--text); background:var(--sunken); font-weight:600; }
+  .skeleton { height:16px; background:var(--sunken); border-radius:var(--r-control); }
+
+  /* ===== Бейджи ===== */
+  .badge { display:inline-flex; align-items:center; gap:6px; min-height:24px; padding:0 8px;
+    border:1px solid transparent; border-radius:var(--r-control);
+    font-size:13px; font-weight:600; white-space:nowrap; }
+  .badge svg { width:14px; height:14px; flex:none; }
+  .status-open      { color:var(--info);     background:var(--info-soft); }
+  .status-approved  { color:var(--success);  background:var(--success-soft); }
+  .status-rejected  { color:var(--danger);   background:var(--danger-soft); }
+  .status-withdrawn { color:var(--neutral);  background:var(--neutral-soft); }
+  .status-expired   { color:var(--warning);  background:var(--warning-soft); }
+  .status-outdated  { color:var(--outdated); background:var(--outdated-soft); }
+  .vote-approve { color:var(--success); background:var(--success-soft); }
+  .vote-reject  { color:var(--danger);  background:var(--danger-soft); }
+  .vote-pending { color:var(--muted);   border:1px dashed var(--control); }
+  .role-reader      { color:var(--muted); border-color:var(--border); }
+  .role-contributor { color:var(--text);  background:var(--sunken); }
+  .role-maintainer  { color:var(--text);  border-color:var(--text); }
+
+  /* ===== Плашки и сравнение ===== */
+  .notice { padding:12px 16px; border:1px solid var(--border); border-radius:var(--r-card); }
+  .notice-error { background:var(--danger-soft); border-color:var(--danger); }
+  .notice-conflict { position:sticky; top:48px; z-index:5; background:var(--warning-soft);
+    border-color:var(--warning); }
+  .diff { overflow-x:auto; font:400 13px/1.7 var(--font-code); white-space:pre-wrap; overflow-wrap:anywhere; }
+  .diff-added   { background:var(--success-soft); }
+  .diff-removed { background:var(--danger-soft); }
+
+  /* ===== Документ (Markdown) ===== */
+  .markdown { max-width:68ch; font-size:16px; line-height:1.65; overflow-wrap:break-word; }
+  .markdown h1, .markdown h2, .markdown h3 { line-height:1.25; font-weight:600; margin:1.8em 0 .6em; }
+  .markdown h1 { font-size:28px; } .markdown h2 { font-size:22px; } .markdown h3 { font-size:18px; }
+  .markdown > :first-child { margin-top:0; }
+  .markdown code { font:.88em var(--font-code); background:var(--sunken);
+    padding:.1em .35em; border-radius:var(--r-control); }
+  .markdown pre { overflow-x:auto; padding:16px; background:var(--sunken);
+    border:1px solid var(--border); border-radius:var(--r-card); line-height:1.6; }
+  .markdown pre code { background:none; padding:0; }
+  .markdown blockquote { margin:1.2em 0; padding-left:16px; border-left:3px solid var(--control); color:var(--muted); }
+  .markdown table { display:block; overflow-x:auto; border-collapse:collapse; }
+  .markdown th, .markdown td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
+  .markdown img { max-width:100%; }
+  .markdown hr { border:0; border-top:1px solid var(--border); margin:2em 0; }
+
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+}

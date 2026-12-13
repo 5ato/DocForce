@@ -1,6 +1,8 @@
 ﻿using DocForce.API.Attributes;
 using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
+using DocForce.Application.DTOs.Common;
+using DocForce.Application.DTOs.Document;
 using DocForce.Application.DTOs.Proposal;
 using DocForce.Application.Features.Documents.Commands;
 using DocForce.Application.Features.Documents.Queries;
@@ -22,6 +24,8 @@ public class DocumentController(ISender sender) : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{documentId:guid}")]
+    [ProducesResponseType<DocumentDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDocument(
         [FromRoute] Guid documentId,
         CancellationToken cancellationToken = default)
@@ -34,6 +38,9 @@ public class DocumentController(ISender sender) : ControllerBase
     [HttpDelete]
     [RequirePermission(Permission.DocumentDelete)]
     [Route("{documentId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeleteDocument(
         [FromRoute] Guid documentId,
         CancellationToken cancellationToken = default)
@@ -46,6 +53,12 @@ public class DocumentController(ISender sender) : ControllerBase
     [HttpPost]
     [RequirePermission(Permission.ProposalCreate)]
     [Route("{documentId:guid}/proposals")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CreateProposal(
         [FromRoute] Guid documentId,
         [FromBody] CreateProposalRequest request,
@@ -68,6 +81,7 @@ public class DocumentController(ISender sender) : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{documentId:guid}/proposals")]
+    [ProducesResponseType<PagedResult<ProposalListItemDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProposals(
         [FromRoute] Guid documentId,
         [FromQuery] ProposalStatus? status,
@@ -83,6 +97,10 @@ public class DocumentController(ISender sender) : ControllerBase
     [HttpPost]
     [RequirePermission(Permission.ProposalCreate)]
     [Route("{documentId:guid}/rollback")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Rollback(
         [FromRoute] Guid documentId,
         [FromBody] RollbackVersionDocumentRequest request,

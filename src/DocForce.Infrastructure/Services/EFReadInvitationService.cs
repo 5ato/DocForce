@@ -12,7 +12,7 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
 {
     private readonly ApplicationContext _context = context;
 
-    public async Task<DetailInvitationDTO?> GetDetailInvitation(Guid id, CancellationToken cancellationToken = default)
+    public async Task<InvitationDetailDTO?> GetDetailInvitation(Guid id, CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
 
@@ -33,7 +33,7 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
             .Join(_context.Users,
                 x => x.Invitation.CreatedBy,
                 u => u.Id,
-                (x, u) => new DetailInvitationDTO(
+                (x, u) => new InvitationDetailDTO(
                     x.Invitation.Id,
                     new CommunityDTO(x.Community.Id, x.Community.Name, x.Community.OwnerId),
                     new RoleDTO(x.Role.Id, x.Role.CommunityId, x.Role.Name),

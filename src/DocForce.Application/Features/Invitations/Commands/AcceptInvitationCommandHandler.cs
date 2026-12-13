@@ -44,7 +44,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
     public async ValueTask<Result> Handle(AcceptInvitationCommand request, CancellationToken cancellationToken = default)
     {
         if (!_invitationLinkService.TryParse(request.Token, out var invitationId))
-            return Result.Failure<DetailInvitationDTO>(new BadRequestError("Invitation.Token", "Incorrect invitation token"));
+            return Result.Failure<InvitationDetailDTO>(new BadRequestError("Invitation.Token", "Incorrect invitation token"));
 
         var invitation = await _invitationRepository.GetById(invitationId, cancellationToken);
         if (invitation == null)

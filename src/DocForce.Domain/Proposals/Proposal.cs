@@ -59,9 +59,9 @@ public class Proposal : BaseAuditableEntity
         IReadOnlyList<Guid> voterIds,
         string? description = null)
     {
-        title = title.Trim();
-        if (string.IsNullOrEmpty(title) || string.IsNullOrWhiteSpace(title) || title.Length < Constants.DocumentVersionTitleMinLength)
+        if (string.IsNullOrEmpty(title) || string.IsNullOrWhiteSpace(title) || title.Trim().Length < Constants.DocumentVersionTitleMinLength)
             return Result.Failure<Proposal>(ProposalError.TitleTooShort());
+        title = title.Trim();
 
         if (title.Length > Constants.DocumentVersionTitleMaxLength)
             return Result.Failure<Proposal>(ProposalError.TitleTooLong());

@@ -37,6 +37,9 @@ public class VersionDocument : BaseAuditableEntity
     public static Result<VersionDocument> Create(
         Guid documentId, int version, string title, string content, Guid authorId, Guid? parentVersionId = null, Guid? proposalId = null)
     {
+        if (title == null)
+            return Result.Failure<VersionDocument>(DocumentError.TitleTooShort());
+
         title = title.Trim();
         if (string.IsNullOrWhiteSpace(title) || title.Length < Constants.DocumentVersionTitleMinLength)
             return Result.Failure<VersionDocument>(DocumentError.TitleTooShort());

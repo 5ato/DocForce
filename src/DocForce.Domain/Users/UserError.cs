@@ -9,6 +9,11 @@ public class UserError : BaseError
     {
     }
 
+    public static UserError NotSamePassword() => new(
+        "User.Password.NotTheSame",
+        $"The password must match the one entered the second time.",
+        ErrorType.BadRequest);
+
     public static UserError UsernameTooLong() => new(
         "User.Name.TooLong",
         $"Name must not exceed {Constants.UsernameMaxLength} characters",
@@ -16,7 +21,7 @@ public class UserError : BaseError
 
     public static UserError UsernameTooShort() => new(
         "User.Name.TooShort",
-        $"Name must not small {Constants.UsernameMaxLength} characters",
+        $"Name must not small {Constants.UsernameMinLength} characters",
         ErrorType.BadRequest);
 
     public static UserError NameRequired() => new(

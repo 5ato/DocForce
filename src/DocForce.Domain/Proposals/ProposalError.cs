@@ -62,7 +62,7 @@ public class ProposalError : BaseError
     public static ProposalError NotAuthor() => new(
         "Proposal.NoAuthor",
         $"This member is not author for this proposal",
-        ErrorType.BadRequest);
+        ErrorType.Unauthorized);
 
     public static ProposalError NoChanges() => new(
         "Proposal.NoChanges",

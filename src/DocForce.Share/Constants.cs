@@ -26,7 +26,7 @@ public static class Constants
     #endregion
     #region Pagination
     public const int MinPage = 1;
-    public const int MinPageSize = 1;
+    public const int MinPageSize = 20;
     public const int MaxPageSize = 100;
     #endregion
     #region Document

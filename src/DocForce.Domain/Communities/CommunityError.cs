@@ -53,4 +53,10 @@ public class CommunityError : BaseError
         "Community.Owner.Already",
         "Owner already yet",
         ErrorType.BadRequest);
+
+
+    public static CommunityError OwnerChangeRole() => new(
+        "Community.Owner.ChangeRole",
+        "You cannot change the role of an owner",
+        ErrorType.BadRequest);
 }

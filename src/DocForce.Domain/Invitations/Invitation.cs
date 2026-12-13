@@ -37,7 +37,7 @@ public class Invitation : BaseAuditableEntity
     public Result Use()
     {
         if (!IsValid)
-            return Result.Failure(new ConflictError("Invitation.Unauthorized", "This invitationn already revoked or expired"));
+            return Result.Failure(InvitationError.NotValid());
 
         UsedCount++;
         UpdatedAt = DateTime.UtcNow;
@@ -48,7 +48,7 @@ public class Invitation : BaseAuditableEntity
     public Result Revoke()
     {
         if (!IsValid)
-            return Result.Failure(new ConflictError("Invitation.Unauthorized", "This invitationn already revoked or expired"));
+            return Result.Failure(InvitationError.NotValid());
 
         RevokedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;

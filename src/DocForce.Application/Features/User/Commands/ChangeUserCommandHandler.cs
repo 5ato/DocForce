@@ -1,4 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
+using DocForce.Application.DTOs.Auth;
 using DocForce.Application.Interfaces;
 using DocForce.Domain.Common;
 using DocForce.Domain.Common.Errors;
@@ -31,7 +32,12 @@ public class ChangeUserCommandHandler : IRequestHandler<ChangeUserCommand, Resul
 
         Result? setUsernameResult = null;
         if (request.Username != null)
+        {
+            if (await _userRepository.ExistByUsername(request.Username, cancellationToken))
+                return Result.Failure(new ConflictError("User.Conflict", "Username is already in use"));
+
             setUsernameResult = user.SetUsername(request.Username);
+        }
 
         if (setUsernameResult != null && setUsernameResult.IsFailure)
             return setUsernameResult;

@@ -1,4 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
+using DocForce.Application.Interfaces;
 using DocForce.Domain.Common;
 using DocForce.Domain.Common.Errors;
 using DocForce.Domain.Communities;
@@ -12,10 +13,14 @@ public record ChangeCommunityCommand(
 public class ChangeCommunityCommandHandler : IRequestHandler<ChangeCommunityCommand, Result>
 {
     private readonly ICommunityRepository _communityRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public ChangeCommunityCommandHandler(ICommunityRepository communityRepository)
+    public ChangeCommunityCommandHandler(
+        ICommunityRepository communityRepository,
+        IUnitOfWork unitOfWork)
     {
         _communityRepository = communityRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async ValueTask<Result> Handle(ChangeCommunityCommand request, CancellationToken cancellationToken = default)
@@ -30,6 +35,8 @@ public class ChangeCommunityCommandHandler : IRequestHandler<ChangeCommunityComm
             if (changeNameResult.IsFailure)
                 return changeNameResult;
         }
+
+        await _unitOfWork.SaveEntitiesAsync(cancellationToken);
 
         return Result.Success();
     }

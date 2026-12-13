@@ -4,4 +4,5 @@
   <Project Path="src/DocForce.Infrastructure/DocForce.Infrastructure.csproj" />
   <Project Path="src/DocForce.Share/DocForce.Share.csproj" Id="6f66545d-24c5-45ab-a284-485c49593693" />
   <Project Path="src/DocForce/DocForce.API.csproj" />
+  <Project Path="tests/DocForce.UnitTests/DocForce.UnitTests.csproj" Id="e4d81c0c-1760-40b8-9a43-1b07a5bb6c55" />
 </Solution>

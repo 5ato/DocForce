@@ -1,6 +1,7 @@
 ﻿using DocForce.API.Attributes;
 using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
+using DocForce.Application.DTOs.Common;
 using DocForce.Application.DTOs.Community;
 using DocForce.Application.DTOs.Document;
 using DocForce.Application.DTOs.Invitation;
@@ -28,6 +29,7 @@ public class CommunityController : ControllerBase
 
     [HttpGet]
     [Route("search/")]
+    [ProducesResponseType<PagedResult<CommunitySearchListItem>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> SearchCommunity(
         [FromQuery] SearchCommunityQuery query,
         CancellationToken cancellationToken = default)
@@ -39,6 +41,9 @@ public class CommunityController : ControllerBase
 
     [HttpPost]
     [Authorize]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CreateCommunity(
         [FromBody] CommunityCreateRequest request,
         CancellationToken cancellationToken = default)
@@ -52,6 +57,7 @@ public class CommunityController : ControllerBase
 
     [HttpGet]
     [Authorize]
+    [ProducesResponseType<PagedResult<CommunityDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMyCommunities(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
@@ -79,6 +85,10 @@ public class CommunityController : ControllerBase
     [HttpPatch]
     [RequirePermission(Permission.GroupManage)]
     [Route("{communityId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> ChangeCommunity(
         [FromRoute] Guid communityId,
         [FromBody] CommunityChangeRequest request,
@@ -92,6 +102,10 @@ public class CommunityController : ControllerBase
     [HttpDelete]
     [Authorize("OwnerCommunityOnly")]
     [Route("{communityId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteCommunity(
         [FromRoute] Guid communityId,
         CancellationToken cancellationToken = default)
@@ -106,6 +120,7 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}/members")]
+    [ProducesResponseType<PagedResult<MemberWithRolesDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMembers(
         [FromRoute] Guid communityId,
         [FromQuery] int page = 1,
@@ -120,6 +135,10 @@ public class CommunityController : ControllerBase
     [HttpPatch]
     [RequirePermission(Permission.MemberManage)]
     [Route("{communityId:guid}/members/{memberId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ChangeMemberRole(
         [FromBody] ChangeMemberRoleRequest request,
         [FromRoute] Guid communityId,
@@ -134,6 +153,10 @@ public class CommunityController : ControllerBase
     [HttpDelete]
     [RequirePermission(Permission.MemberManage)]
     [Route("{communityId:guid}/members/{memberId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ExcludeMember(
         [FromRoute] Guid communityId,
         [FromRoute] Guid memberId,
@@ -147,6 +170,10 @@ public class CommunityController : ControllerBase
     [HttpDelete]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}/members/me")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> LeaveFromCommunity(
         [FromRoute] Guid communityId,
         CancellationToken cancellationToken = default)
@@ -161,6 +188,7 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}/roles")]
+    [ProducesResponseType<PagedResult<RoleWithPermissionsDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> RolesWithPermissions(
         [FromRoute] Guid communityId,
         [FromQuery] int page = 1,
@@ -175,6 +203,10 @@ public class CommunityController : ControllerBase
     [HttpPost]
     [RequirePermission(Permission.MemberManage)]
     [Route("{communityId:guid}/invitations")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CreateInvitation(
         [FromRoute] Guid communityId,
         [FromBody] CreateInvitationRequest request,
@@ -195,6 +227,7 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [RequirePermission(Permission.MemberManage)]
     [Route("{communityId:guid}/invitations")]
+    [ProducesResponseType<PagedResult<InvitationDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInvitations(
         [FromRoute] Guid communityId,
         [FromQuery] int page = 1,
@@ -209,6 +242,9 @@ public class CommunityController : ControllerBase
     [HttpDelete]
     [RequirePermission(Permission.MemberManage)]
     [Route("{communityId:guid}/invitations/{invitationId:guid}")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RevokeInvitation(
         [FromRoute] Guid communityId,
         [FromRoute] Guid invitationId,
@@ -222,6 +258,7 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}/documents")]
+    [ProducesResponseType<PagedResult<DocumentListItemDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDocuments(
         [FromRoute] Guid communityId,
         [FromQuery] int page = 1,
@@ -236,6 +273,12 @@ public class CommunityController : ControllerBase
     [HttpPost]
     [RequirePermission(Permission.DocumentCreate)]
     [Route("{communityId:guid}/documents")]
+    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CreateDocument(
         [FromRoute] Guid communityId,
         [FromBody] DocumentCreateRequest request,
@@ -251,6 +294,8 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}/documents/by-slug/{slug}")]
+    [ProducesResponseType<DocumentDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDocumentBySlug(
         [FromRoute] Guid communityId,
         [FromRoute] string slug,

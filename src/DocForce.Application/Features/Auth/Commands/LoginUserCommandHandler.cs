@@ -47,7 +47,9 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, Result<
         var accessToken = _jwtTokenService.GenerateAccessToken(user);
         var refreshToken = _jwtTokenService.GenerateRefreshToken(user.Id);
 
-        user.AddRefreshToken(refreshToken);
+        var addRefreshResult = user.AddRefreshToken(refreshToken);
+        if (addRefreshResult.IsFailure)
+            return Result.Failure<TokenResponse>(addRefreshResult.Error!);
 
         await _unitOfWork.SaveEntitiesAsync(cancellationToken);
 

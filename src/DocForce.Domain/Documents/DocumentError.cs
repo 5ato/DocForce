@@ -11,12 +11,12 @@ public class DocumentError : BaseError
     public static DocumentError AlreadyDeleted() => new(
         "Document.Delete",
         $"This document is already deleted",
-        ErrorType.BadRequest);
+        ErrorType.Conflict);
 
     public static DocumentError SlugTaken() => new(
         "Document.Slug",
         $"This slug is already taken",
-        ErrorType.BadRequest);
+        ErrorType.Conflict);
 
     public static DocumentError SlugInvalid() => new(
         "Document.Slug",

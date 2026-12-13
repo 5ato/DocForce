@@ -1,5 +1,6 @@
 ﻿using DocForce.Domain.Common;
 using DocForce.Domain.Common.Errors;
+using DocForce.Domain.Extensions;
 using DocForce.Share;
 
 namespace DocForce.Domain.Communities;
@@ -78,8 +79,10 @@ public class Community : BaseAuditableEntity
 
     public Result ChangeName(string name)
     {
-        if (string.IsNullOrEmpty(name))
+        if (name.IsEmpty())
             return Result.Failure(CommunityError.NameRequired());
+
+        name = name.Trim();
 
         if (name.Length > Constants.CommunityNameMaxLength)
             return Result.Failure(CommunityError.NameTooLong());
@@ -102,7 +105,12 @@ public class Community : BaseAuditableEntity
         if (member == null)
             return Result.Failure(new NotFoundError("Member.NotFound", "Member not founded"));
 
-        member.ChangeRole(newRoleId);
+        if (member.UserId == OwnerId)
+            return Result.Failure(CommunityError.OwnerChangeRole());
+
+        var changeRoleResult = member.ChangeRole(newRoleId);
+        if (changeRoleResult.IsFailure)
+            return changeRoleResult;
 
         return Result.Success();
     }
@@ -141,8 +149,10 @@ public class Community : BaseAuditableEntity
 
     public static Result<Community> Create(string name, Guid ownerId)
     {
-        if (string.IsNullOrEmpty(name))
+        if (name.IsEmpty())
             return Result.Failure<Community>(CommunityError.NameRequired());
+
+        name = name.Trim();
 
         if (name.Length > Constants.CommunityNameMaxLength)
             return Result.Failure<Community>(CommunityError.NameTooLong());

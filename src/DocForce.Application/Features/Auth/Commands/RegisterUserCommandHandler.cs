@@ -34,10 +34,11 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
 
     public async ValueTask<Result<TokenResponse>> Handle(RegisterUserCommand request, CancellationToken cancellationToken = default)
     {
+        if (!request.Password.Equals(request.ConfirmPassword))
+            return Result.Failure<TokenResponse>(UserError.NotSamePassword());
+
         if (await _userRepository.ExistByUsername(request.Username, cancellationToken))
-        {
             return Result.Failure<TokenResponse>(new ConflictError("User.Conflict", "Username is already in use"));
-        }
 
         var userResult = Domain.Users.User.Create(request.Username, _passwordHasher.HashPassword(request.Password));
         if (userResult.IsFailure)
@@ -48,7 +49,9 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
         var accessToken = _jwtTokenService.GenerateAccessToken(user);
         var refreshToken = _jwtTokenService.GenerateRefreshToken(user.Id);
 
-        user.AddRefreshToken(refreshToken);
+        var refreshAddResult = user.AddRefreshToken(refreshToken);
+        if (refreshAddResult.IsFailure)
+            return Result.Failure<TokenResponse>(refreshAddResult.Error!);
 
         await _userRepository.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveEntitiesAsync(cancellationToken);

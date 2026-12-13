@@ -11,7 +11,7 @@ public record DeleteCommunityCommand(
     Guid CommunityId,
     Guid OwnerId) : IRequest<Result>;
 
-internal class DeleteCommunityCommandHandler : IRequestHandler<DeleteCommunityCommand, Result>
+public class DeleteCommunityCommandHandler : IRequestHandler<DeleteCommunityCommand, Result>
 {
     private readonly ICommunityRepository _communityRepository;
     private readonly IUserRepository _userRepository;
@@ -36,6 +36,9 @@ internal class DeleteCommunityCommandHandler : IRequestHandler<DeleteCommunityCo
         var community = await _communityRepository.GetById(request.CommunityId, cancellationToken);
         if (community == null)
             return Result.Failure(new NotFoundError("Community.NotFound", "Community not found"));
+
+        if (community.OwnerId != request.OwnerId)
+            return Result.Failure(new UnauthorizedError("Community.Delete", "You cannot delete this community"));
 
         await _communityRepository.DeleteAsync(community, cancellationToken);
         await _unitOfWork.SaveEntitiesAsync(cancellationToken);

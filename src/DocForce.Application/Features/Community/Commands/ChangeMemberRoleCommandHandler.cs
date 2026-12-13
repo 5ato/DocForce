@@ -24,7 +24,7 @@ public class ChangeMemberRoleCommandHandler : IRequestHandler<ChangeMemberRoleCo
 
     public async ValueTask<Result> Handle(ChangeMemberRoleCommand request, CancellationToken cancellationToken = default)
     {
-        var community = await _communityRepository.GetById(request.CommunityId);
+        var community = await _communityRepository.GetById(request.CommunityId, cancellationToken);
         if (community == null)
             return Result.Failure(new NotFoundError("Community.NotFound", "Community not founded"));
 

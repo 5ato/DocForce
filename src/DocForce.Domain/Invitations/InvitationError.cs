@@ -8,6 +8,11 @@ public class InvitationError : BaseError
     {
     }
 
+    public static InvitationError NotValid() => new(
+        "Invitation.NotValid",
+        "State of Invitation is not valid",
+        ErrorType.BadRequest);
+
     public static InvitationError IncorrectExpiresAt() => new (
         "Invitation.ExpiresAt",
         "ExpiresAt must be greater than now",

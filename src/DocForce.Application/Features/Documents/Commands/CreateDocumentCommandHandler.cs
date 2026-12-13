@@ -41,6 +41,9 @@ public class CreateDocumentCommandHandler : IRequestHandler<CreateDocumentComman
         if (await _documentRepository.SlugExistInCommunity(normalized, request.CommunityId, cancellationToken))
             return Result.Failure(DocumentError.SlugTaken());
 
+        if (!await _communityRepository.ExistsMemberAsync(request.AuthorId, request.CommunityId, cancellationToken))
+            return Result.Failure(new UnauthorizedError("Document.Community", "You cannot create document in another community"));
+
         var community = await _communityRepository.ExistById(request.CommunityId, cancellationToken);
         if (!community)
             return Result.Failure(new NotFoundError("Community.NotFound", "Community not founded"));
