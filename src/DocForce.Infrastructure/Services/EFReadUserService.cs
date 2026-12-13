@@ -12,7 +12,8 @@ public class EFReadUserService(ApplicationContext context) : IReadUserService
     {
         return await _context.Users
             .AsNoTracking()
+            .Where(u => u.Id == id)
             .Select(u => new UserDTO(u.Id, u.Username, u.CreatedAt))
-            .FirstOrDefaultAsync(cancellationToken);
+            .SingleOrDefaultAsync(cancellationToken);
     }
 }

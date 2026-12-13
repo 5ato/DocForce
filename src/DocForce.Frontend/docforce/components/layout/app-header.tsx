@@ -63,6 +63,12 @@ export function AppHeader({
 
         {showNav && (
           <nav className="hidden items-center gap-6 md:flex" aria-label="Основная">
+            <a
+              href="#communities"
+              style={{ color: "var(--muted)", textDecoration: "none" }}
+            >
+              Сообщества
+            </a>
             <a href="#pending" style={{ color: "var(--muted)", textDecoration: "none" }}>
               Голосование
             </a>

@@ -1,4 +1,5 @@
-﻿using DocForce.Domain.Permissions;
+﻿using DocForce.Domain.Communities;
+using DocForce.Domain.Permissions;
 using DocForce.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,18 +26,42 @@ public class PermissionRepository : IPermissionRepository
         return await GetByNames([.. Permission.DefaultPermissions], cancellationToken);
     }
 
-    public Task<bool> HasPermission(Guid userId, Guid communityId, string permissionName, CancellationToken cancellationToken = default)
+    public async Task<bool> HasCommunityPermission(Guid userId, Guid communityId, string permissionName, CancellationToken cancellationToken = default)
     {
-        return _context.Database.SqlQueryRaw<bool>("""
-            SELECT EXISTS(
-                SELECT 1 FROM "Members" m
-                INNER JOIN "MemberRoles" as mr ON m."Id" = mr."MemberId"
-                INNER JOIN "PermissionRoles" as pr ON mr."RoleId" = pr."RoleId"
-                INNER JOIN "Permissions" as p ON pr."PermissionId" = p."Id"
-                WHERE m."UserId" = {0} AND m."CommunityId" = {1} AND p."Name" = {2}
-            )
-            """,
-            userId, communityId, permissionName)
-            .SingleAsync(cancellationToken);
+        return await _context.Members
+            .AsNoTracking()
+            .Where(m => m.UserId == userId && m.CommunityId == communityId && m.LeftAt == null)
+            .Join(_context.PermissionRoles,
+                m => m.RoleId,
+                pr => pr.RoleId,
+                (m, pr) => new { Member = m, PermissionRole = pr })
+            .Join(_context.Permissions,
+                x => x.PermissionRole.PermissionId,
+                p => p.Id,
+                (x, p) => new { x.Member, x.PermissionRole, Permision = p })
+            .Where(x => x.Permision.Name == permissionName)
+            .AnyAsync(cancellationToken);
+    }
+
+    public async Task<bool> HasDocumentPermission(Guid userId, Guid documentId, string permissionName, CancellationToken cancellationToken = default)
+    {
+        return await _context.Documents
+            .AsNoTracking()
+            .Where(d => d.Id == documentId && d.DeletedAt == null)
+            .Join(_context.Members,
+                d => new { d.CommunityId, UserId = userId },
+                m => new { m.CommunityId, m.UserId },
+                (d, m) => new { Document = d, Member = m})
+            .Where(x => x.Member.LeftAt == null)
+            .Join(_context.PermissionRoles,
+                x => x.Member.RoleId,
+                pr => pr.RoleId,
+                (x, pr) => new { x.Member, PermissionRole = pr })
+            .Join(_context.Permissions,
+                x => x.PermissionRole.PermissionId,
+                p => p.Id,
+                (x, p) => new { x.Member, x.PermissionRole, Permision = p })
+            .Where(x => x.Permision.Name == permissionName)
+            .AnyAsync(cancellationToken);
     }
 }

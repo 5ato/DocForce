@@ -73,6 +73,8 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}")]
+    [ProducesResponseType<MyCommunityDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetCommunity(
         [FromRoute] Guid communityId,
         CancellationToken cancellationToken = default)
@@ -106,6 +108,7 @@ public class CommunityController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeleteCommunity(
         [FromRoute] Guid communityId,
         CancellationToken cancellationToken = default)

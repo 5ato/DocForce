@@ -1,4 +1,5 @@
 ﻿using DocForce.API.Extensions;
+using DocForce.Domain.Communities;
 using DocForce.Domain.Permissions;
 using Microsoft.AspNetCore.Authorization;
 
@@ -28,15 +29,50 @@ public class HasPermissionHandler : AuthorizationHandler<HasPermissionRequiremen
         if (httpContext == null) return;
 
         var routeValues = httpContext.Request.RouteValues;
-        if (!routeValues.TryGetValue("communityId", out var rawCommunityId) ||
-            !Guid.TryParse(rawCommunityId?.ToString(), out var communityId))
-            return;
 
         var userId = httpContext.User.GetUserId();
 
-        var hasPermission = await _permissionRepository.HasPermission(
+        if (routeValues.TryGetValue("communityId", out var rawCommunityId) 
+            && Guid.TryParse(rawCommunityId?.ToString(), out var communityId))
+        {
+            await HandleCommunityPermission(context, requirement, httpContext, userId, communityId);
+            return;
+        }
+        else if (routeValues.TryGetValue("documentId", out var rawDocumentId) 
+            && Guid.TryParse(rawDocumentId?.ToString(), out var documentId))
+        {
+            await HandleDocumentPermission(context, requirement, httpContext, userId, documentId);
+            return;
+        }
+    }
+
+    private async Task HandleCommunityPermission(
+        AuthorizationHandlerContext context, 
+        HasPermissionRequirement requirement, 
+        HttpContext httpContext,
+        Guid userId,
+        Guid communityId)
+    {
+        var hasPermission = await _permissionRepository.HasCommunityPermission(
             userId,
             communityId,
+            requirement.PermissionName,
+            httpContext.RequestAborted);
+
+        if (hasPermission)
+            context.Succeed(requirement);
+    }
+
+    private async Task HandleDocumentPermission(
+        AuthorizationHandlerContext context,
+        HasPermissionRequirement requirement,
+        HttpContext httpContext,
+        Guid userId,
+        Guid documentId)
+    {
+        var hasPermission = await _permissionRepository.HasDocumentPermission(
+            userId,
+            documentId,
             requirement.PermissionName,
             httpContext.RequestAborted);
 

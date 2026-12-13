@@ -1,4 +1,5 @@
 ﻿using DocForce.Application.DTOs.Permission;
+using DocForce.Application.DTOs.User;
 
 namespace DocForce.Application.DTOs.Community;
 
@@ -18,6 +19,21 @@ public record CommunityDTO(
     Guid Id,
     string Name,
     Guid OwnerId);
+
+public record MyCommunityDetailDTO(
+    Guid CommunityId,
+    string Name,
+    UserDTO Owner,
+    DateTime CreatedAt,
+    int MembersCount,
+    MembershipDTO MyMembership);
+
+public record MembershipDTO(
+    Guid MemberId,
+    DateTime JoinedAt,
+    bool IsOwner,
+    RoleDTO Role,
+    IList<PermissionDTO> Permissions);
 
 public record ChangeMemberRoleRequest(
     Guid RoleId);

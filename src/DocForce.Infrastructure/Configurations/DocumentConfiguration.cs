@@ -45,11 +45,6 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
             .HasForeignKey(d => d.DocumentId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<VersionDocument>()
-            .WithMany()
-            .HasForeignKey(d => d.CurrentVersionId)
-            .OnDelete(DeleteBehavior.NoAction);
-
         builder.HasIndex(d => new { d.CommunityId, d.Slug })
             .IsUnique();
 

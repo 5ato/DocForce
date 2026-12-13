@@ -3,12 +3,13 @@ using DocForce.Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace DocForce.Infrastructure.Services;
 
 public class InvitationLinkService(IOptions<InvitationOption> options) : IInvitationLinkService
 {
-    private readonly byte[] _key = Convert.FromBase64String(options.Value.SecretKey);
+    private readonly byte[] _key = Encoding.UTF8.GetBytes(options.Value.SecretKey);
 
     public string CreateToken(Guid invitationId)
     {

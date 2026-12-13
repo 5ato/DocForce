@@ -68,6 +68,7 @@ public class EFReadDocumentService(ApplicationContext context) : IReadDocumentSe
         var query = _context.Documents
             .AsNoTracking()
             .Where(d => d.CommunityId == communityId && d.DeletedAt == null)
+            .OrderBy(d => d.CreatedAt)
             .Join(_context.Users,
                 d => d.OwnerId,
                 u => u.Id,
@@ -90,7 +91,6 @@ public class EFReadDocumentService(ApplicationContext context) : IReadDocumentSe
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
-            .OrderBy(d => d.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

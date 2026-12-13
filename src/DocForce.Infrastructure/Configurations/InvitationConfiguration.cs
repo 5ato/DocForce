@@ -39,7 +39,7 @@ public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
         builder.HasOne<Role>()
             .WithMany()
             .HasForeignKey(x => x.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne<User>()
             .WithMany()

@@ -33,6 +33,9 @@ public class DeleteCommunityCommandHandler : IRequestHandler<DeleteCommunityComm
         if (!owner)
             return Result.Failure(new NotFoundError("User.NotFound", "User not found"));
 
+        if (await _communityRepository.HasAnyDocument(request.CommunityId, cancellationToken))
+            return Result.Failure(new ConflictError("Community.Documents.Conflict", "In community already has documents"));
+
         var community = await _communityRepository.GetById(request.CommunityId, cancellationToken);
         if (community == null)
             return Result.Failure(new NotFoundError("Community.NotFound", "Community not found"));

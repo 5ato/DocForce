@@ -70,4 +70,11 @@ public class CommunityRepository : ICommunityRepository
                 m.Role!.PermissionRoles.Any(pr => pr.PermissionId == Permission.ProposalVoteId))
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<bool> HasAnyDocument(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Documents
+            .AsNoTracking()
+            .AnyAsync(d => d.CommunityId == id, cancellationToken);
+    }
 }

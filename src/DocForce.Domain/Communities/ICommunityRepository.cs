@@ -9,8 +9,10 @@ public interface ICommunityRepository
 
     Task<IList<Member>> GetMemberCanVote(Guid id, CancellationToken cancellationToken = default);
 
-    public Task<bool> ExistsMemberAsync(Guid userId, Guid communityId, CancellationToken cancellationToken = default);
-    public Task AddMemberAsync(Member member, CancellationToken cancellationToken = default);
+    Task<bool> HasAnyDocument(Guid id, CancellationToken cancellationToken = default);
+
+    Task<bool> ExistsMemberAsync(Guid userId, Guid communityId, CancellationToken cancellationToken = default);
+    Task AddMemberAsync(Member member, CancellationToken cancellationToken = default);
 
     Task AddAsync(Community community, CancellationToken cancellationToken = default);
     Task DeleteAsync(Community community, CancellationToken cancellationToken = default);

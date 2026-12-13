@@ -8,6 +8,7 @@ import {
   CircleDashed,
   CircleDot,
   CircleX,
+  Crown,
   History,
   Plus,
   TimerOff,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import type {
+  CommunityDTO,
   MyProposalListItem,
   PagedResult,
   UserDTO,
@@ -151,6 +153,9 @@ export function AuthorizedHome({ created }: { created: boolean }) {
   const [mine, setMine] = useState<SectionState<MyProposalListItem>>(
     initialSection,
   );
+  const [communities, setCommunities] = useState<SectionState<CommunityDTO>>(
+    initialSection,
+  );
 
   // Чистые fetch-функции без setState: состояние применяем в .then()
   // колбэках эффекта и обработчиков (правило set-state-in-effect).
@@ -243,6 +248,50 @@ export function AuthorizedHome({ created }: { created: boolean }) {
     }));
   }
 
+  const fetchCommunitiesPage = useCallback(
+    (page: number) =>
+      fetchJson<PagedResult<CommunityDTO>>(
+        `/api/communities?page=${page}&pageSize=${PAGE_SIZE}`,
+      ),
+    [],
+  );
+
+  function applyCommunitiesResult(
+    result: { status: number; data: PagedResult<CommunityDTO> | null },
+    page: number,
+    append: boolean,
+  ) {
+    const { status, data } = result;
+    if (status === 401) {
+      setSessionExpired(true);
+      return;
+    }
+    if (!data) {
+      setCommunities((prev) =>
+        append
+          ? { ...prev, loadingMore: false, moreError: true }
+          : { ...prev, status: "error", loadingMore: false },
+      );
+      return;
+    }
+    setCommunities((prev) => ({
+      items: append
+        ? [
+            ...prev.items,
+            ...data.items.filter(
+              (item) => !prev.items.some((old) => old.id === item.id),
+            ),
+          ]
+        : data.items,
+      page: toCount(data.pageNumber) || page,
+      totalCount: toCount(data.totalCount),
+      totalPages: toCount(data.totalPages) || 1,
+      status: "ready",
+      loadingMore: false,
+      moreError: false,
+    }));
+  }
+
   useEffect(() => {
     let cancelled = false;
 
@@ -251,6 +300,9 @@ export function AuthorizedHome({ created }: { created: boolean }) {
     });
     void fetchMinePage(1).then((result) => {
       if (!cancelled) applyMineResult(result, 1, false);
+    });
+    void fetchCommunitiesPage(1).then((result) => {
+      if (!cancelled) applyCommunitiesResult(result, 1, false);
     });
     void fetchJson<UserDTO>("/api/users/me").then(({ status, data }) => {
       if (cancelled) return;
@@ -263,7 +315,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
     };
     // applyPendingResult / applyMineResult пересоздаются на рендере,
     // но намеренно не в зависимостях: эффект запускается один раз на маунте.
-  }, [fetchPendingPage, fetchMinePage]);
+  }, [fetchPendingPage, fetchMinePage, fetchCommunitiesPage]);
 
   function retryPending() {
     setPending({ ...initialSection<WaitingVoteListItem>(), status: "loading" });
@@ -290,6 +342,25 @@ export function AuthorizedHome({ created }: { created: boolean }) {
     const nextPage = mine.page + 1;
     void fetchMinePage(nextPage).then((result) =>
       applyMineResult(result, nextPage, true),
+    );
+  }
+
+  function retryCommunities() {
+    setCommunities({ ...initialSection<CommunityDTO>(), status: "loading" });
+    void fetchCommunitiesPage(1).then((result) =>
+      applyCommunitiesResult(result, 1, false),
+    );
+  }
+
+  function loadMoreCommunities() {
+    setCommunities((prev) => ({
+      ...prev,
+      loadingMore: true,
+      moreError: false,
+    }));
+    const nextPage = communities.page + 1;
+    void fetchCommunitiesPage(nextPage).then((result) =>
+      applyCommunitiesResult(result, nextPage, true),
     );
   }
 
@@ -340,6 +411,131 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                 Создать сообщество
               </Link>
             </div>
+
+            {/* My communities */}
+            <section
+              id="communities"
+              className="mt-12 scroll-mt-16"
+              aria-labelledby="communities-title"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <h2
+                  id="communities-title"
+                  className="text-[18px] font-semibold leading-[24px]"
+                >
+                  Мои сообщества
+                </h2>
+                {communities.status === "ready" && (
+                  <span className="badge role-contributor">
+                    {communities.totalCount}
+                  </span>
+                )}
+              </div>
+              <p className="muted mt-1">
+                Сообщества, в которых вы состоите. У отмеченных вы владелец.
+              </p>
+
+              {communities.status === "loading" && (
+                <>
+                  <span className="sr-only" role="status">
+                    Загружаем ваши сообщества
+                  </span>
+                  <div aria-hidden className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="skeleton" style={{ height: "92px" }} />
+                    <div className="skeleton" style={{ height: "92px" }} />
+                    <div className="skeleton" style={{ height: "92px" }} />
+                  </div>
+                </>
+              )}
+
+              {communities.status === "error" && (
+                <SectionError onRetry={retryCommunities} />
+              )}
+
+              {communities.status === "ready" &&
+                communities.items.length === 0 && (
+                  <div className="py-8 text-center">
+                    <p style={{ color: "var(--muted)" }}>
+                      У вас пока нет сообществ. Создайте первое — и пригласите
+                      команду.
+                    </p>
+                    <Link href="/communities/new" className="btn btn-secondary mt-4">
+                      <Plus size={16} aria-hidden />
+                      Создать сообщество
+                    </Link>
+                  </div>
+                )}
+
+              {communities.items.length > 0 && (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {communities.items.map((community) => {
+                    const isOwner = !!me && community.ownerId === me.id;
+                    return (
+                      <Link
+                        key={community.id}
+                        href={`/c/${community.id}`}
+                        className="card"
+                        aria-label={`Сообщество ${community.name}`}
+                      >
+                        <h3 className="break-words text-[15px] font-semibold leading-[22px]">
+                          {community.name}
+                        </h3>
+                        {isOwner ? (
+                          <p
+                            className="mt-2 flex items-center gap-2 text-[13px] leading-[18px]"
+                            style={{ color: "var(--muted)" }}
+                          >
+                            <Crown
+                              size={14}
+                              aria-hidden
+                              style={{ color: "var(--text)" }}
+                            />
+                            Вы владелец
+                          </p>
+                        ) : (
+                          <p className="muted mt-2">Участник</p>
+                        )}
+                        <p
+                          className="mono mt-2 truncate"
+                          style={{ color: "var(--muted)" }}
+                          title={community.id}
+                        >
+                          {community.id.slice(0, 8)}…
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+
+              {communities.moreError && (
+                <p className="field-error mt-2" role="alert">
+                  Не удалось подгрузить ещё.{" "}
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ minHeight: "auto", padding: "0 4px" }}
+                    onClick={loadMoreCommunities}
+                  >
+                    Повторить
+                  </button>
+                </p>
+              )}
+
+              {communities.status === "ready" &&
+                communities.page < communities.totalPages &&
+                !communities.moreError && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary mt-4"
+                    disabled={communities.loadingMore}
+                    aria-busy={communities.loadingMore}
+                    onClick={loadMoreCommunities}
+                  >
+                    {communities.loadingMore ? "Загружаем…" : "Показать ещё"}
+                  </button>
+                )}
+            </section>
 
             {/* Pending votes */}
             <section id="pending" className="mt-12 scroll-mt-16" aria-labelledby="pending-title">

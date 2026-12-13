@@ -16,7 +16,7 @@ public class PermissionPolicyProvider : DefaultAuthorizationPolicyProvider
     {
         if (policyName.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase))
         {
-            var permission = policyName[policyName.Length..];
+            var permission = policyName[Prefix.Length..];
             var policy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .AddRequirements(new HasPermissionRequirement(permission))

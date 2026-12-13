@@ -53,6 +53,7 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
                 && i.RevokedAt == null 
                 && (i.MaxUses == null || i.UsedCount < i.MaxUses) 
                 && i.ExpiresAt > DateTime.UtcNow)
+            .OrderByDescending(i => i.CreatedAt)
             .Select(i => new InvitationDTO(
                 i.Id,
                 i.CommunityId,
@@ -66,7 +67,6 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
-            .OrderByDescending(i => i.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

@@ -59,6 +59,84 @@ export type PagedResult<T> = {
   totalPages?: number | string;
 };
 
+export type PermissionDTO = {
+  id: string;
+  name: string;
+};
+
+export type RoleDTO = {
+  id: string;
+  communityId: string;
+  name: string;
+  permissions?: PermissionDTO[];
+};
+
+export type MembershipDTO = {
+  memberId: string;
+  joinedAt: string;
+  isOwner: boolean;
+  role: RoleDTO;
+  permissions: PermissionDTO[];
+};
+
+export type MyCommunityDetailDTO = {
+  communityId: string;
+  name: string;
+  owner: UserDTO;
+  createdAt: string;
+  membersCount: number | string;
+  myMembership: MembershipDTO;
+};
+
+export type DocumentListItemDTO = {
+  id: string;
+  ownerId: string;
+  communityId: string;
+  slug: string;
+  title: string;
+  version: number | string;
+  createdAt: string;
+  updatedAt: string;
+  owner: UserDTO;
+  updatedBy: UserDTO;
+};
+
+export type MemberWithRolesDTO = {
+  id: string;
+  userId: string;
+  communityId: string;
+  createdAt: string;
+  role: RoleDTO;
+};
+
+export type InvitationDTO = {
+  id: string;
+  communityId: string;
+  roleId: string;
+  expiresAt: string | null;
+  maxUses: number | string | null;
+  usedCount: number | string;
+  createdAt: string;
+  createdBy: string;
+  revokedAt?: string | null;
+};
+
+/**
+ * Проверка разрешения по нормализованному имени: backend отдаёт
+ * `document.create`, целевые названия — `DocumentCreate`.
+ */
+export function hasPermission(
+  permissions: PermissionDTO[] | undefined,
+  normalizedTarget: string,
+): boolean {
+  if (!permissions) return false;
+  const normalize = (name: string) =>
+    name.toLowerCase().replace(/[^a-z]/g, "");
+  return permissions.some(
+    (permission) => normalize(permission.name) === normalizedTarget,
+  );
+}
+
 export function toCount(value: number | string | undefined): number {
   const parsed = typeof value === "string" ? Number(value) : value;
   return typeof parsed === "number" && Number.isFinite(parsed) ? parsed : 0;

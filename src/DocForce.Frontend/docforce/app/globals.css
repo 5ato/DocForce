@@ -173,5 +173,41 @@
   .markdown img { max-width:100%; }
   .markdown hr { border:0; border-top:1px solid var(--border); margin:2em 0; }
 
+  /* ===== Редактор TipTap ===== */
+  .tiptap-editor { background:var(--surface); border:1px solid var(--control);
+    border-radius:var(--r-card); overflow:hidden; }
+  .tiptap-editor:focus-within { border-color:var(--focus);
+    outline:2px solid var(--focus); outline-offset:2px; }
+  .tiptap-editor-invalid { border-color:var(--danger);
+    box-shadow:inset 0 0 0 1px var(--danger); }
+  .tiptap-editor-invalid:focus-within { border-color:var(--danger);
+    outline-color:var(--danger); }
+  .tiptap-editor-disabled { opacity:.65; }
+  .tiptap-toolbar { display:flex; flex-wrap:wrap; gap:4px; padding:8px;
+    border-bottom:1px solid var(--border); background:var(--surface); }
+  .markdown-editor-content { min-height:320px; padding:16px 24px;
+    font-size:16px; line-height:1.65; outline:none; overflow-wrap:break-word; }
+  .markdown-editor-content > :first-child { margin-top:0; }
+  .markdown-editor-content > :last-child { margin-bottom:0; }
+  .markdown-editor-content p { margin:1em 0; }
+  .markdown-editor-content h1, .markdown-editor-content h2,
+  .markdown-editor-content h3 { line-height:1.25; font-weight:600; margin:1.8em 0 .6em; }
+  .markdown-editor-content h1 { font-size:28px; }
+  .markdown-editor-content h2 { font-size:22px; }
+  .markdown-editor-content h3 { font-size:18px; }
+  .markdown-editor-content ul, .markdown-editor-content ol { margin:1em 0; padding-left:24px; }
+  .markdown-editor-content ul { list-style-type:disc; }
+  .markdown-editor-content ol { list-style-type:decimal; }
+  .markdown-editor-content code { font:.88em var(--font-code); background:var(--sunken);
+    padding:.1em .35em; border-radius:var(--r-control); }
+  .markdown-editor-content pre { overflow-x:auto; padding:16px; background:var(--sunken);
+    border:1px solid var(--border); border-radius:var(--r-card); line-height:1.6; }
+  .markdown-editor-content pre code { background:none; padding:0; }
+  .markdown-editor-content blockquote { margin:1.2em 0; padding-left:16px;
+    border-left:3px solid var(--control); color:var(--muted); }
+  .markdown-editor-content a { color:var(--link); text-underline-offset:3px; }
+  .markdown-editor-content .is-editor-empty::before { content:attr(data-placeholder);
+    float:left; color:var(--muted); pointer-events:none; height:0; }
+
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 }

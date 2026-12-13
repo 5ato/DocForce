@@ -180,8 +180,6 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CurrentVersionId");
-
                     b.HasIndex("OwnerId");
 
                     b.HasIndex("CommunityId", "Slug")
@@ -642,11 +640,6 @@ namespace DocForce.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("DocForce.Domain.Documents.VersionDocument", null)
-                        .WithMany()
-                        .HasForeignKey("CurrentVersionId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
                     b.HasOne("DocForce.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
@@ -696,7 +689,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasOne("DocForce.Domain.Communities.Role", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
