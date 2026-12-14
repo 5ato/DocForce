@@ -25,7 +25,9 @@ import {
 
 export type MarkdownEditorProps = {
   initialMarkdown?: string;
-  onChange: (markdown: string) => void;
+  /** Базовый текст для dirty-проверки («нет изменений» сравнивается после сериализации). */
+  baselineMarkdown?: string;
+  onChange: (markdown: string, meta: { dirty: boolean }) => void;
   onBlur?: () => void;
   inputId?: string;
   describedBy?: string;
@@ -44,6 +46,7 @@ type ToolbarButtonDef = {
 
 export function MarkdownEditor({
   initialMarkdown,
+  baselineMarkdown,
   onChange,
   onBlur,
   inputId,
@@ -55,6 +58,7 @@ export function MarkdownEditor({
   const onChangeRef = useRef(onChange);
   const onBlurRef = useRef(onBlur);
   const lastEmittedRef = useRef<string | undefined>(undefined);
+  const baselineRef = useRef<string>("");
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -92,7 +96,7 @@ export function MarkdownEditor({
     onUpdate: ({ editor: current }) => {
       const markdown = current.getMarkdown();
       lastEmittedRef.current = markdown;
-      onChangeRef.current(markdown);
+      onChangeRef.current(markdown, { dirty: markdown !== baselineRef.current });
     },
     onBlur: () => {
       onBlurRef.current?.();
@@ -121,6 +125,21 @@ export function MarkdownEditor({
       };
     },
   });
+
+  // Базовый текст для dirty: сериализуем тем же менеджером, что и текущий
+  // документ, иначе round-trip нормализация даст ложные «изменения».
+  useEffect(() => {
+    if (!editor) return;
+    const source = baselineMarkdown ?? editor.getMarkdown();
+    try {
+      const manager = editor.markdown;
+      baselineRef.current = manager
+        ? manager.serialize(manager.parse(source))
+        : source;
+    } catch {
+      baselineRef.current = source;
+    }
+  }, [editor, baselineMarkdown]);
 
   // Внешняя загрузка Markdown (например, существующий текст при редактировании).
   // Собственные изменения не перезаписываем, иначе курсор будет прыгать.
