@@ -6,86 +6,23 @@ import {
   CircleAlert,
   CircleCheck,
   CircleDashed,
-  CircleDot,
-  CircleX,
   Crown,
-  History,
   Plus,
-  TimerOff,
-  Undo2,
-  type LucideIcon,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { StatusBadge } from "@/components/proposals/status-badge";
+import { VoteTally } from "@/components/proposals/vote-tally";
 import type {
   CommunityDTO,
   MyProposalListItem,
   PagedResult,
   UserDTO,
-  VoteTallyDTO,
   WaitingVoteListItem,
 } from "@/lib/api-types";
 import { toCount } from "@/lib/api-types";
 import { formatDate, isExpired, isExpiringSoon } from "@/lib/format-date";
 
 const PAGE_SIZE = 50;
-
-const PROPOSAL_STATUS: Record<
-  number,
-  { key: string; label: string; icon: LucideIcon }
-> = {
-  0: { key: "open", label: "Открыто", icon: CircleDot },
-  1: { key: "approved", label: "Принято", icon: CircleCheck },
-  2: { key: "rejected", label: "Отклонено", icon: CircleX },
-  3: { key: "withdrawn", label: "Отозвано", icon: Undo2 },
-  4: { key: "expired", label: "Истекло", icon: TimerOff },
-  5: { key: "outdated", label: "Устарело", icon: History },
-};
-
-function StatusBadge({ status }: { status: number | string }) {
-  const info = PROPOSAL_STATUS[toCount(status)];
-  if (!info) {
-    return <span className="badge status-withdrawn">Статус {String(status)}</span>;
-  }
-  const Icon = info.icon;
-  return (
-    <span className={`badge status-${info.key}`}>
-      <Icon size={14} aria-hidden />
-      {info.label}
-    </span>
-  );
-}
-
-function Tally({ tally }: { tally: VoteTallyDTO }) {
-  const approved = toCount(tally.approved);
-  const pending = toCount(tally.pending);
-  const rejected = toCount(tally.rejected);
-  const total = approved + pending + rejected;
-
-  if (total === 0) {
-    return <p className="muted">Голоса не зафиксированы</p>;
-  }
-
-  const segments: string[] = [
-    ...Array.from({ length: approved }, () => "var(--success)"),
-    ...Array.from({ length: rejected }, () => "var(--danger)"),
-    ...Array.from({ length: pending }, () => "var(--border)"),
-  ];
-
-  return (
-    <div>
-      <p className="text-[13px] leading-[18px]" style={{ color: "var(--muted)" }}>
-        Одобрили {approved} из {total}
-        {rejected > 0 ? `, отклонили ${rejected}` : ""}
-        {pending > 0 ? `, ожидают ${pending}` : ""}
-      </p>
-      <div className="mt-2 flex gap-[2px]" aria-hidden>
-        {segments.map((color, index) => (
-          <span key={index} className="h-1 flex-1" style={{ background: color }} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 async function fetchJson<T>(path: string): Promise<{ status: number; data: T | null }> {
   try {
@@ -618,7 +555,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                           </span>
                         </div>
                         <div className="mt-3 max-w-[420px]">
-                          <Tally tally={item.tally} />
+                          <VoteTally tally={item.tally} />
                         </div>
                       </article>
                     );
@@ -733,7 +670,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                           <StatusBadge status={item.status} />
                         </div>
                         <div className="mt-3 max-w-[420px]">
-                          <Tally tally={item.tally} />
+                          <VoteTally tally={item.tally} />
                         </div>
                       </article>
                     );

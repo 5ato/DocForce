@@ -39,7 +39,7 @@ public class CommunityRepository : ICommunityRepository
         return await _context.Communities.CountAsync(c => c.OwnerId == ownerId, cancellationToken);
     }
 
-    public async Task<bool> ExistsMemberAsync(Guid userId, Guid communityId, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistsMember(Guid userId, Guid communityId, CancellationToken cancellationToken = default)
     {
         return await _context.Members
             .AnyAsync(m => m.UserId == userId && m.CommunityId == communityId, cancellationToken);
@@ -76,5 +76,18 @@ public class CommunityRepository : ICommunityRepository
         return await _context.Documents
             .AsNoTracking()
             .AnyAsync(d => d.CommunityId == id, cancellationToken);
+    }
+
+    public async Task<bool> ExistsMemberForDocument(Guid userId, Guid documentId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Documents
+            .AsNoTracking()
+            .Where(d => d.Id == documentId && d.DeletedAt == null)
+            .Join(_context.Members,
+                d => new { d.CommunityId, UserId = userId },
+                m => new { m.CommunityId, m.UserId },
+                (d, m) => new { Document = d, Member = m })
+            .Where(x => x.Member.LeftAt == null)
+            .AnyAsync(cancellationToken);
     }
 }

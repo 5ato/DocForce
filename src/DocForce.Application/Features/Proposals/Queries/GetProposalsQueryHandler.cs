@@ -9,6 +9,7 @@ namespace DocForce.Application.Features.Proposals.Queries;
 
 public record GetProposalsQuery(
     Guid DocumentId,
+    Guid UserId,
     ProposalStatus? Status,
     int Page = 1,
     int PageSize = 20) : IRequest<PagedResult<ProposalListItemDTO>>;
@@ -32,6 +33,7 @@ public class GetProposalsQueryHandler : IRequestHandler<GetProposalsQuery, Paged
             _ => request.PageSize
         };
 
-        return await _readProposalService.GetProposals(request.DocumentId, request.Status, page, pageSize, cancellationToken);
+        return await _readProposalService.GetProposals(
+            request.DocumentId, request.UserId, request.Status, page, pageSize, cancellationToken);
     }
 }

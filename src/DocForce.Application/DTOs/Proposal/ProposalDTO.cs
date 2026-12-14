@@ -36,7 +36,8 @@ public record ProposalListItemDTO(
     DateTime CreatedAt,
     DateTime ExpiresAt,
     Guid BaseVersionId,
-    VoteTallyDTO Tally);
+    VoteTallyDTO Tally,
+    VoteDecision MyVote);
 
 public record ProposalDetailDTO(
     Guid ProposalId,

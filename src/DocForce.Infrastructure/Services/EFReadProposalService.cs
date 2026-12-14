@@ -143,11 +143,14 @@ public class EFReadProposalService(ApplicationContext context) : IReadProposalSe
     }
 
     public async Task<PagedResult<ProposalListItemDTO>> GetProposals(
-        Guid documentId, ProposalStatus? status, int page, int pageSize, CancellationToken cancellationToken = default)
+        Guid documentId, Guid userId, ProposalStatus? status, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Proposals
             .AsNoTracking()
-            .Where(p => p.DocumentId == documentId);
+            .Where(p => p.DocumentId == documentId)
+            .OrderBy(p => p.ExpiresAt)
+                .ThenBy(p => p.Title)
+            .AsQueryable();
 
         if (status != null)
             query = query.Where(p => p.Status == status);
@@ -165,9 +168,8 @@ public class EFReadProposalService(ApplicationContext context) : IReadProposalSe
                     new VoteTallyDTO(
                         p.Votes.Count(p => p.Decision == VoteDecision.Approve),
                         p.Votes.Count(p => p.Decision == VoteDecision.Pending),
-                        p.Votes.Count(p => p.Decision == VoteDecision.Reject))))
-            .OrderBy(p => p.ExpiresAt)
-                .ThenBy(p => p.Title)
+                        p.Votes.Count(p => p.Decision == VoteDecision.Reject)),
+                    _context.ProposalVotes.Where(pv => pv.UserId == userId).Select(pv => pv.Decision).FirstOrDefault()))
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

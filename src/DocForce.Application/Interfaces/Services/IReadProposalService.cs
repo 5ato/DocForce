@@ -13,7 +13,7 @@ public interface IReadProposalService
         Guid userId, int page, int pageSize, Guid? communityId = null, CancellationToken cancellationToken = default);
 
     Task<PagedResult<ProposalListItemDTO>> GetProposals(
-        Guid documentId, ProposalStatus? status, int page, int pageSize, CancellationToken cancellationToken = default);
+        Guid documentId, Guid userId, ProposalStatus? status, int page, int pageSize, CancellationToken cancellationToken = default);
 
     Task<ProposalDetailDTO?> GetProposalById(Guid id, CancellationToken cancellationToken = default);
 }

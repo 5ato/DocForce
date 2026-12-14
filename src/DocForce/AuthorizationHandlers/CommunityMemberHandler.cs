@@ -25,14 +25,23 @@ public class CommunityMemberHandler : AuthorizationHandler<CommunityMemberRequir
         if (httpContext == null) return;
 
         var routeValues = httpContext.Request.RouteValues;
-        if (!routeValues.TryGetValue("communityId", out var rawCommunityId) ||
-            !Guid.TryParse(rawCommunityId?.ToString(), out var communityId))
-            return;
-
         var userId = httpContext.User.GetUserId();
 
-        var isMember = await _communityRepository.ExistsMemberAsync(userId, communityId);
-        if (isMember)
-            context.Succeed(requirement);
+        if (routeValues.TryGetValue("communityId", out var rawCommunityId)
+            && Guid.TryParse(rawCommunityId?.ToString(), out var communityId))
+        {
+            var isMember = await _communityRepository.ExistsMember(userId, communityId);
+            if (isMember)
+                context.Succeed(requirement);
+            return;
+        }
+        else if (routeValues.TryGetValue("documentId", out var rawDocumentId)
+            && Guid.TryParse(rawDocumentId?.ToString(), out var documentId))
+        {
+            var isMember = await _communityRepository.ExistsMemberForDocument(userId, documentId);
+            if (isMember)
+                context.Succeed(requirement);
+            return;
+        }
     }
 }

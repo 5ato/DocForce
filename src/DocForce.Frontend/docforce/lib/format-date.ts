@@ -17,6 +17,23 @@ export function isExpired(iso: string): boolean {
   return !Number.isNaN(time) && time < Date.now();
 }
 
+/** «осталось N дней» с русской плюрализацией; просрочено — «срок вышел». */
+export function daysLeftText(iso: string): string {
+  const time = new Date(iso).getTime();
+  if (Number.isNaN(time)) return iso.slice(0, 10);
+  const ms = time - Date.now();
+  if (ms <= 0) return "срок вышел";
+  const days = Math.ceil(ms / 86_400_000);
+  if (days < 1) return "осталось меньше дня";
+  if (days === 1) return "остался 1 день";
+  const lastDigit = days % 10;
+  const lastTwo = days % 100;
+  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) {
+    return `осталось ${days} дня`;
+  }
+  return `осталось ${days} дней`;
+}
+
 export function isExpiringSoon(iso: string): boolean {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return false;

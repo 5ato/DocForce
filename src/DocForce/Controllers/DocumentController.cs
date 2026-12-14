@@ -118,7 +118,9 @@ public class DocumentController(ISender sender) : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(new GetProposalsQuery(documentId, status, page, pageSize), cancellationToken);
+        var result = await _sender.Send(
+            new GetProposalsQuery(documentId, User.GetUserId(), status, page, pageSize), 
+            cancellationToken);
 
         return Ok(result);
     }

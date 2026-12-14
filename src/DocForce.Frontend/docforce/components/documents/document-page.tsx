@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   CircleAlert,
   FilePenLine,
+  GitPullRequest,
   History,
   Trash2,
 } from "lucide-react";
@@ -573,6 +574,13 @@ export function DocumentPage({
                     Предложить правку
                   </Link>
                 )}
+                <Link
+                  href={`/c/${communityId}/d/${slug}/proposals`}
+                  className="btn btn-secondary"
+                >
+                  <GitPullRequest size={16} aria-hidden />
+                  Текущие предложения
+                </Link>
                 {canDelete && (
                   <button
                     type="button"

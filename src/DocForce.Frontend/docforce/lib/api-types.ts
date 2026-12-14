@@ -125,6 +125,19 @@ export type DocumentBySlugDTO = {
   permissions: PermissionDTO[];
 };
 
+export type ProposalListItemDTO = {
+  proposalId: string;
+  title: string;
+  description: string | null;
+  closedAt: string | null;
+  status: number | string;
+  author: UserDTO;
+  createdAt: string;
+  expiresAt: string;
+  baseVersionId: string;
+  tally: VoteTallyDTO;
+};
+
 export type PermissionDTO = {
   id: string;
   name: string;
