@@ -530,7 +530,13 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0 max-w-[68ch]">
                             <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-[22px]">
-                              <span className="break-words">{doc.title}</span>
+                              <Link
+                                href={`/c/${communityId}/d/${doc.slug}`}
+                                className="break-words hover:underline"
+                                style={{ color: "inherit" }}
+                              >
+                                {doc.title}
+                              </Link>
                               {isMine && (
                                 <span className="badge role-contributor">
                                   <FileText size={14} aria-hidden />

@@ -5,6 +5,11 @@ using DocForce.Domain.Proposals;
 
 namespace DocForce.Application.DTOs.Proposal;
 
+public record ProposalDTO(
+    Guid ProposalId,
+    string? Description,
+    DateTime? ClosedAt);
+
 public record CreateProposalRequest(
     Guid BaseVersionId,
     string Title,

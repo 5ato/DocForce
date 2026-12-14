@@ -11,6 +11,9 @@ public class PermissionRoleConfiguration : IEntityTypeConfiguration<PermissionRo
     {
         builder.HasKey(pr => pr.Id);
 
+        builder.Property(pr => pr.Id)
+            .ValueGeneratedNever();
+
         builder.Property(pr => pr.PermissionId)
             .IsRequired();
 

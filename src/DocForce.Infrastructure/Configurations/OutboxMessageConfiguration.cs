@@ -11,6 +11,9 @@ public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage
     {
         builder.HasKey(c => c.Id);
 
+        builder.Property(c => c.Id)
+            .ValueGeneratedNever();
+
         builder.Property(c => c.EntityType)
             .HasMaxLength(Constants.EntityTypeMaxLength)
             .IsRequired();

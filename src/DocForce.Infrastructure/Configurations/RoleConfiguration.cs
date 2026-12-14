@@ -11,6 +11,9 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
     {
         builder.HasKey(r => r.Id);
 
+        builder.Property(r => r.Id)
+            .ValueGeneratedNever();
+
         builder.Property(r => r.CommunityId)
             .IsRequired();
 

@@ -1,5 +1,6 @@
 ﻿using DocForce.Application.DTOs.Common;
 using DocForce.Application.DTOs.Community;
+using DocForce.Application.DTOs.Permission;
 
 namespace DocForce.Application.Interfaces.Services;
 

@@ -12,6 +12,9 @@ public class CommunityConfiguration : IEntityTypeConfiguration<Community>
     {
         builder.HasKey(c => c.Id);
 
+        builder.Property(c => c.Id)
+            .ValueGeneratedNever();
+
         builder.Property(c => c.OwnerId)
             .IsRequired();
 

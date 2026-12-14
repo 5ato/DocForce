@@ -1,4 +1,6 @@
-﻿using DocForce.Application.DTOs.User;
+﻿using DocForce.Application.DTOs.Permission;
+using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.DTOs.User;
 
 namespace DocForce.Application.DTOs.Document;
 
@@ -21,7 +23,12 @@ public record DocumentDetailDTO(
     Guid CommunityId,
     DateTime CreatedAt,
     UserDTO Owner,
-    VersionDocumentDetailDTO CurrentVersion);
+    VersionDocumentDetailDTO CurrentVersion,
+    int OpenProposalsCount);
+
+public record DocumentDetailUserView(
+    DocumentDetailDTO Document,
+    IList<PermissionDTO> Permissions);
 
 public record VersionDocumentDetailDTO(
     Guid Id,
@@ -30,6 +37,29 @@ public record VersionDocumentDetailDTO(
     string Content,
     DateTime CreatedAt,
     UserDTO Author);
+
+public record VersionDocumentTimelineDTO(
+    Guid CurrentVersionId,
+    IList<VersionDocumentCheckpointDTO> Items);
+
+public record VersionDocumentCheckpointDTO(
+    Guid Id,
+    int Version,
+    string Title,
+    DateTime CreatedAt,
+    UserDTO Author,
+    ProposalDTO? Proposal,
+    bool IsCurrent);
+
+public record VersionDocumentCheckpointDetailDTO(
+    Guid Id,
+    int Version,
+    string Title,
+    string Content,
+    DateTime CreatedAt,
+    UserDTO Author,
+    ProposalDTO? Proposal,
+    bool IsCurrent);
 
 public record DocumentListItemDTO(
     Guid Id,

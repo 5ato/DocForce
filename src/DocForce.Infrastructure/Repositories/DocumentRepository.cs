@@ -23,6 +23,11 @@ public class DocumentRepository(ApplicationContext context) : IDocumentRepositor
         return await _context.Documents.AnyAsync(d => d.Id == id && d.DeletedAt == null, cancellationToken);
     }
 
+    public async Task<bool> ExistVersionByDocumentId(Guid documentId, int version, CancellationToken cancellationToken = default)
+    {
+        return await _context.VersionDocuments.AnyAsync(vd => vd.DocumentId == documentId && vd.Version == version, cancellationToken);
+    }
+
     public async Task<bool> ExistVersionById(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.VersionDocuments.AnyAsync(vd => vd.Id == id, cancellationToken);

@@ -1,5 +1,6 @@
 ﻿using DocForce.Application.DTOs.Common;
 using DocForce.Application.DTOs.Document;
+using DocForce.Application.DTOs.Proposal;
 using DocForce.Application.DTOs.User;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Infrastructure.Context;
@@ -10,6 +11,39 @@ namespace DocForce.Infrastructure.Services;
 public class EFReadDocumentService(ApplicationContext context) : IReadDocumentService
 {
     private readonly ApplicationContext _context = context;
+
+    public async Task<VersionDocumentTimelineDTO> GetAllVersionsFromDocument(Guid documentId, CancellationToken cancellationToken = default)
+    {
+        var currentVersionId = await _context.Documents
+            .Where(d => d.Id == documentId)
+            .Select(d => d.CurrentVersionId)
+            .FirstAsync(cancellationToken);
+
+        var items = await _context.VersionDocuments
+            .AsNoTracking()
+            .Where(v => v.DocumentId == documentId)
+            .OrderBy(v => v.Version)
+            .Select(v => new VersionDocumentCheckpointDTO(
+                v.Id,
+                v.Version,
+                v.Title,
+                v.CreatedAt,
+                _context.Users
+                    .Where(u => u.Id == v.AuthorId)
+                    .Select(u => new UserDTO(u.Id, u.Username, u.CreatedAt))
+                    .First(),
+                _context.Proposals
+                    .Where(p => p.Id == v.ProposalId)
+                    .Select(p => new ProposalDTO(p.Id, p.Description, p.ClosedAt))
+                    .FirstOrDefault(),
+                v.Id == currentVersionId))
+            .Take(500)
+            .ToListAsync(cancellationToken);
+
+        return new VersionDocumentTimelineDTO(
+            currentVersionId!.Value,
+            items);
+    }
 
     public async Task<DocumentDetailDTO?> GetDocumentById(Guid id, CancellationToken cancellationToken = default)
     {
@@ -33,7 +67,8 @@ public class EFReadDocumentService(ApplicationContext context) : IReadDocumentSe
                     new VersionDocumentDetailDTO(
                         x.VersionDocument.Id, x.VersionDocument.Version, x.VersionDocument.Title,
                         x.VersionDocument.Content, x.VersionDocument.CreatedAt,
-                        new UserDTO(u.Id, u.Username, u.CreatedAt))))
+                        new UserDTO(u.Id, u.Username, u.CreatedAt)),
+                    _context.Proposals.Count(p => p.DocumentId == x.Document.Id && p.Status == Domain.Proposals.ProposalStatus.Open)))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -59,7 +94,8 @@ public class EFReadDocumentService(ApplicationContext context) : IReadDocumentSe
                     new VersionDocumentDetailDTO(
                         x.VersionDocument.Id, x.VersionDocument.Version, x.VersionDocument.Title,
                         x.VersionDocument.Content, x.VersionDocument.CreatedAt,
-                        new UserDTO(u.Id, u.Username, u.CreatedAt))))
+                        new UserDTO(u.Id, u.Username, u.CreatedAt)),
+                    _context.Proposals.Count(p => p.DocumentId == x.Document.Id && p.Status == Domain.Proposals.ProposalStatus.Open)))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -102,5 +138,34 @@ public class EFReadDocumentService(ApplicationContext context) : IReadDocumentSe
             PageNumber = page,
             PageSize = pageSize
         };
+    }
+
+    public async Task<VersionDocumentCheckpointDetailDTO> GetVersionDocumentCheckpointDetail(Guid documentId, int version, CancellationToken cancellationToken = default)
+    {
+        var currentVersionId = await _context.Documents
+            .Where(d => d.Id == documentId)
+            .Select(d => d.CurrentVersionId)
+            .FirstAsync(cancellationToken);
+
+        return await _context.VersionDocuments
+            .AsNoTracking()
+            .Where(v => v.DocumentId == documentId)
+            .OrderBy(v => v.Version)
+            .Select(v => new VersionDocumentCheckpointDetailDTO(
+                v.Id,
+                v.Version,
+                v.Title,
+                v.Content,
+                v.CreatedAt,
+                _context.Users
+                    .Where(u => u.Id == v.AuthorId)
+                    .Select(u => new UserDTO(u.Id, u.Username, u.CreatedAt))
+                    .First(),
+                _context.Proposals
+                    .Where(p => p.Id == v.ProposalId)
+                    .Select(p => new ProposalDTO(p.Id, p.Description, p.ClosedAt))
+                    .FirstOrDefault(),
+                v.Id == currentVersionId))
+            .FirstAsync(cancellationToken);
     }
 }

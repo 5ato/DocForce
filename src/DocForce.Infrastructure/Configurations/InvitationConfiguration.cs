@@ -12,6 +12,9 @@ public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
     {
         builder.HasKey(i => i.Id);
 
+        builder.Property(i => i.Id)
+            .ValueGeneratedNever();
+
         builder.Property(i => i.CommunityId)
             .IsRequired();
 

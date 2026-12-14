@@ -172,6 +172,10 @@
   .markdown th, .markdown td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
   .markdown img { max-width:100%; }
   .markdown hr { border:0; border-top:1px solid var(--border); margin:2em 0; }
+  /* Пониженные уровни заголовков Markdown под h1 экрана — размеры сохраняем */
+  .markdown .md-h1 { font-size:28px; }
+  .markdown .md-h2 { font-size:22px; }
+  .markdown .md-h3 { font-size:18px; }
 
   /* ===== Редактор TipTap ===== */
   .tiptap-editor { background:var(--surface); border:1px solid var(--control);

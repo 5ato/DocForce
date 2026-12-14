@@ -50,6 +50,35 @@ public class DocumentController(ISender sender) : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet]
+    [Route("{documentId:guid}/versions")]
+    [RequirePermission(Permission.DocumentRead)]
+    [ProducesResponseType<VersionDocumentTimelineDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetDocumentVersions(
+        [FromRoute] Guid documentId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetDocumentVersionsQuery(documentId), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [Route("{documentId:guid}/versions/{version:int}")]
+    [RequirePermission(Permission.DocumentRead)]
+    [ProducesResponseType<VersionDocumentCheckpointDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetDocumentVersion(
+        [FromRoute] Guid documentId,
+        [FromRoute] int version,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetDocumentVersionQuery(documentId, version), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
     [HttpPost]
     [RequirePermission(Permission.ProposalCreate)]
     [Route("{documentId:guid}/proposals")]

@@ -13,6 +13,9 @@ public class VersionDocumentConfiguration : IEntityTypeConfiguration<VersionDocu
     {
         builder.HasKey(v => v.Id);
 
+        builder.Property(v => v.Id)
+            .ValueGeneratedNever();
+
         builder.Property(v => v.DocumentId)
             .IsRequired();
 

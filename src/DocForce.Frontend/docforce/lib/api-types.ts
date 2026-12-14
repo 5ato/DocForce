@@ -59,6 +59,34 @@ export type PagedResult<T> = {
   totalPages?: number | string;
 };
 
+export type VersionDocumentDetailDTO = {
+  id: string;
+  version: number | string;
+  title: string;
+  content: string;
+  createdAt: string;
+  author: UserDTO;
+};
+
+export type DocumentDetailDTO = {
+  id: string;
+  slug: string;
+  communityId: string;
+  createdAt: string;
+  owner: UserDTO;
+  currentVersion: VersionDocumentDetailDTO;
+  openProposalsCount?: number | string;
+};
+
+/**
+ * Фактический ответ by-slug: обёртка с документом и разрешениями
+ * текущего пользователя (в спецификации описан только DocumentDetailDTO).
+ */
+export type DocumentBySlugDTO = {
+  document: DocumentDetailDTO;
+  permissions: PermissionDTO[];
+};
+
 export type PermissionDTO = {
   id: string;
   name: string;

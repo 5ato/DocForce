@@ -11,6 +11,9 @@ public class ProposalVoteConfiguration : IEntityTypeConfiguration<ProposalVote>
     {
         builder.HasKey(pv => pv.Id);
 
+        builder.Property(pv => pv.Id)
+            .ValueGeneratedNever();
+
         builder.Property(pv => pv.ProposalId)
             .IsRequired();
 

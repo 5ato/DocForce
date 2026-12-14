@@ -11,6 +11,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.HasKey(c => c.Id);
 
+        builder.Property(u => u.Id)
+            .ValueGeneratedNever();
+
         builder.Property(c => c.PasswordHash)
             .IsRequired();
 

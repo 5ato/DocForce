@@ -3,6 +3,7 @@
 public interface IDocumentRepository
 {
     Task<bool> ExistById(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistVersionByDocumentId(Guid documentId, int version, CancellationToken cancellationToken = default);
     Task<bool> ExistVersionById(Guid id, CancellationToken cancellationToken = default);
     Task<Document?> GetDocumentById(Guid id, CancellationToken cancellationToken = default);
     Task<VersionDocument?> GetVersionDocumntById(Guid id, CancellationToken cancellationToken = default);

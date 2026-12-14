@@ -28,7 +28,7 @@ async function refreshTokens(
 }
 
 type ProxyOptions = {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: Record<string, unknown>;
   /** Белый список query-параметров, которые пробрасываются в backend. */
   queryKeys?: string[];

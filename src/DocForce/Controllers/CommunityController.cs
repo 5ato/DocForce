@@ -297,14 +297,17 @@ public class CommunityController : ControllerBase
     [HttpGet]
     [Authorize("CommunityMemberOnly")]
     [Route("{communityId:guid}/documents/by-slug/{slug}")]
-    [ProducesResponseType<DocumentDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<DocumentDetailUserView>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDocumentBySlug(
         [FromRoute] Guid communityId,
         [FromRoute] string slug,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(new GetDocumentBySlugQuery(communityId, slug), cancellationToken);
+        var result = await _sender.Send(
+            new GetDocumentBySlugQuery(
+                communityId, User.GetUserId(), slug), 
+            cancellationToken);
 
         return result.ToActionResult();
     }

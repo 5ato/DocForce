@@ -166,7 +166,7 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
                 c => c.Id,
                 m => m.CommunityId,
                 (c, m) => new { Community = c, Member = m })
-            .Where(x => x.Member.LeftAt == null)
+            .Where(x => x.Member.LeftAt == null && x.Member.UserId == userId)
             .Join(_context.Users,
                 x => x.Community.OwnerId,
                 u => u.Id,

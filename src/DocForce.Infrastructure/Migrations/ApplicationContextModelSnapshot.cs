@@ -46,7 +46,7 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Communities");
+                    b.ToTable("Communities", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Communities.Member", b =>
@@ -82,7 +82,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("UserId", "CommunityId")
                         .IsUnique();
 
-                    b.ToTable("Members");
+                    b.ToTable("Members", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Communities.PermissionRole", b =>
@@ -115,7 +115,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("PermissionId", "RoleId")
                         .IsUnique();
 
-                    b.ToTable("PermissionRoles");
+                    b.ToTable("PermissionRoles", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Communities.Role", b =>
@@ -143,7 +143,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("CommunityId", "Name")
                         .IsUnique();
 
-                    b.ToTable("Roles");
+                    b.ToTable("Roles", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Documents.Document", b =>
@@ -185,7 +185,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("CommunityId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("Documents");
+                    b.ToTable("Documents", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Documents.VersionDocument", b =>
@@ -235,7 +235,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("DocumentId", "Version")
                         .IsUnique();
 
-                    b.ToTable("VersionDocuments");
+                    b.ToTable("VersionDocuments", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Invitations.Invitation", b =>
@@ -279,7 +279,7 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Invitations");
+                    b.ToTable("Invitations", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Permissions.Permission", b =>
@@ -301,7 +301,7 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Permissions");
+                    b.ToTable("Permissions", (string)null);
 
                     b.HasData(
                         new
@@ -415,7 +415,7 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("Status", "ExpiresAt");
 
-                    b.ToTable("Proposals");
+                    b.ToTable("Proposals", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Proposals.ProposalVote", b =>
@@ -453,7 +453,7 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "Decision");
 
-                    b.ToTable("ProposalVotes");
+                    b.ToTable("ProposalVotes", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Users.RefreshToken", b =>
@@ -492,7 +492,7 @@ namespace DocForce.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens");
+                    b.ToTable("RefreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Users.User", b =>
@@ -521,7 +521,7 @@ namespace DocForce.Infrastructure.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Infrastructure.Common.Outbox.OutboxMessage", b =>
@@ -569,7 +569,7 @@ namespace DocForce.Infrastructure.Migrations
                         .HasDatabaseName("idx_outbox_pending")
                         .HasFilter("\"Status\" = 'Pending'");
 
-                    b.ToTable("OutboxMessages");
+                    b.ToTable("OutboxMessages", (string)null);
                 });
 
             modelBuilder.Entity("DocForce.Domain.Communities.Community", b =>

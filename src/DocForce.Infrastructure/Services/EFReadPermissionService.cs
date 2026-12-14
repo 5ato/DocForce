@@ -10,6 +10,23 @@ internal class EFReadPermissionService(ApplicationContext context) : IReadPermis
 {
     private readonly ApplicationContext _context = context;
 
+    public async Task<IList<PermissionDTO>> GetAllPermissionFromUserId(
+        Guid communityId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Members
+            .AsNoTracking()
+            .Where(m => m.CommunityId == communityId && m.UserId == userId && m.LeftAt == null)
+            .Join(_context.PermissionRoles,
+                m => m.RoleId,
+                pr => pr.RoleId,
+                (m, pr) => new { Member = m, PermissionRole = pr })
+            .Join(_context.Permissions,
+                x => x.PermissionRole.PermissionId,
+                p => p.Id,
+                (x, p) => new PermissionDTO(p.Id, p.Name))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<PagedResult<PermissionDTO>> GetPermissionsAsync(int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Permissions
