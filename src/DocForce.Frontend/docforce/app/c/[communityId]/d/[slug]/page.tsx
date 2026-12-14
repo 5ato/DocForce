@@ -13,8 +13,10 @@ export const instant = false;
 
 export default async function DocumentRoute({
   params,
+  searchParams,
 }: {
   params: Promise<{ communityId: string; slug: string }>;
+  searchParams: Promise<{ v?: string | string[] }>;
 }) {
   // Имена cookie совпадают с ACCESS_COOKIE / REFRESH_COOKIE в lib/server/backend.ts.
   const cookieStore = await cookies();
@@ -26,11 +28,14 @@ export default async function DocumentRoute({
   }
 
   const { communityId, slug } = await params;
+  const query = await searchParams;
+  const versionQuery = Array.isArray(query.v) ? query.v[0] : query.v;
 
   return (
     <DocumentPage
       communityId={communityId}
       slug={decodeURIComponent(slug).toLowerCase()}
+      versionQuery={versionQuery}
     />
   );
 }

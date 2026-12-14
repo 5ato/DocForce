@@ -78,6 +78,44 @@ export type DocumentDetailDTO = {
   openProposalsCount?: number | string;
 };
 
+export type VersionListItemDTO = {
+  id: string;
+  version: number | string;
+  title: string;
+  createdAt: string;
+  author: UserDTO;
+  // Факт: { proposalId, description, closedAt } вместо контрактного { id, description }
+  proposal: {
+    id?: string;
+    proposalId?: string;
+    description: string | null;
+    closedAt?: string | null;
+  } | null;
+  isCurrent: boolean;
+};
+
+export type VersionListResponseDTO = {
+  currentVersionId: string;
+  items: VersionListItemDTO[];
+};
+
+export type VersionDetailDTO = {
+  id: string;
+  version: number | string;
+  title: string;
+  content: string;
+  createdAt: string;
+  author: UserDTO;
+  proposal: {
+    id?: string;
+    proposalId?: string;
+    title?: string;
+    description: string | null;
+    closedAt?: string | null;
+  } | null;
+  isCurrent: boolean;
+};
+
 /**
  * Фактический ответ by-slug: обёртка с документом и разрешениями
  * текущего пользователя (в спецификации описан только DocumentDetailDTO).

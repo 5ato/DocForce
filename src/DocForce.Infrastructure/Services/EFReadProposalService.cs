@@ -14,10 +14,12 @@ public class EFReadProposalService(ApplicationContext context) : IReadProposalSe
 {
     private readonly ApplicationContext _context = context;
 
-    public async Task<PagedResult<MyProposalDetailListItemDTO>> GetAllMyProposals(int page, int pageSize, ProposalStatus? status = null, Guid? communityId = null, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<MyProposalDetailListItemDTO>> GetAllMyProposals(
+        int page, int pageSize, Guid authorId, ProposalStatus? status = null, Guid? communityId = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Proposals
             .AsNoTracking()
+            .Where(p => p.AuthorId == authorId)
             .Join(_context.Documents,
                 p => p.DocumentId,
                 d => d.Id,

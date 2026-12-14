@@ -8,6 +8,7 @@ using DocForce.Share;
 namespace DocForce.Application.Features.Proposals.Queries;
 
 public record GetAllMyProposalsQuery(
+    Guid AuthorId,
     ProposalStatus? Status = null,
     Guid? CommunityId = null,
     int Page = 1,
@@ -33,6 +34,6 @@ public class GetAllMyProposalsQueryHandler : IRequestHandler<GetAllMyProposalsQu
         };
 
         return await _readProposalService.GetAllMyProposals(
-            page, pageSize, request.Status, request.CommunityId, cancellationToken);
+            page, pageSize, request.AuthorId, request.Status, request.CommunityId, cancellationToken);
     }
 }

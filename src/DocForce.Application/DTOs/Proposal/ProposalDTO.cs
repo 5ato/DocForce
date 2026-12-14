@@ -6,7 +6,7 @@ using DocForce.Domain.Proposals;
 namespace DocForce.Application.DTOs.Proposal;
 
 public record ProposalDTO(
-    Guid ProposalId,
+    Guid Id,
     string? Description,
     DateTime? ClosedAt);
 

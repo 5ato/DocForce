@@ -126,7 +126,7 @@ public class DocumentController(ISender sender) : ControllerBase
     [HttpPost]
     [RequirePermission(Permission.ProposalCreate)]
     [Route("{documentId:guid}/rollback")]
-    [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Guid>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

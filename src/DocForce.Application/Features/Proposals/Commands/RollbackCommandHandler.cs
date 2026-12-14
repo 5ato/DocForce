@@ -15,9 +15,9 @@ public record RollbackCommand(
     Guid TargetVersionId,
     Guid AuthorId,
     DateTime ExpiresAt,
-    string? Description) : IRequest<Result>;
+    string? Description) : IRequest<Result<Guid>>;
 
-public class RollbackCommandHandler : IRequestHandler<RollbackCommand, Result>
+public class RollbackCommandHandler : IRequestHandler<RollbackCommand, Result<Guid>>
 {
     private readonly IDocumentRepository _documentRepository;
     private readonly IUserRepository _userRepository;
@@ -42,20 +42,20 @@ public class RollbackCommandHandler : IRequestHandler<RollbackCommand, Result>
         _unitOfWork = unitOfWork;
     }
 
-    public async ValueTask<Result> Handle(RollbackCommand request, CancellationToken cancellationToken = default)
+    public async ValueTask<Result<Guid>> Handle(RollbackCommand request, CancellationToken cancellationToken = default)
     {
         if (!await _userRepository.UserExistById(request.AuthorId, cancellationToken))
-            return Result.Failure(new NotFoundError("User.NotFound", "Users not founded"));
+            return Result.Failure<Guid>(new NotFoundError("User.NotFound", "Users not founded"));
 
         var document = await _documentRepository.GetDocumentById(request.DocumentId, cancellationToken);
         if (document == null)
-            return Result.Failure(new NotFoundError("Document.NotFound", "Document not founded"));
+            return Result.Failure<Guid>(new NotFoundError("Document.NotFound", "Document not founded"));
 
         var canVote = await _communityRepository.GetMemberCanVote(document.CommunityId, cancellationToken);
 
         var targetVersion = await _documentRepository.GetVersionDocumntById(request.TargetVersionId, cancellationToken);
         if (targetVersion == null || targetVersion.DocumentId != document.Id)
-            return Result.Failure(new NotFoundError("Version.NotFound", "Version not founded"));
+            return Result.Failure<Guid>(new NotFoundError("Version.NotFound", "Version not founded"));
 
         var current = await _documentRepository.GetVersionDocumntById(document.CurrentVersionId!.Value, cancellationToken);
         if (current is null)
@@ -71,10 +71,10 @@ public class RollbackCommandHandler : IRequestHandler<RollbackCommand, Result>
             targetVersion.Title,
             targetVersion.Content,
             request.ExpiresAt,
-            [.. canVote.Select(v => v.Id)],
+            [.. canVote.Select(v => v.UserId)],
             request.Description);
         if (newProposalResult.IsFailure)
-            return newProposalResult;
+            return Result.Failure<Guid>(newProposalResult.Error!);
 
         var proposal = newProposalResult.Value;
 
@@ -82,12 +82,12 @@ public class RollbackCommandHandler : IRequestHandler<RollbackCommand, Result>
         {
             var applyResult = await _applyVersionManager.ApplyVersion(document, proposal, cancellationToken);
             if (applyResult.IsFailure)
-                return applyResult;
+                return Result.Failure<Guid>(applyResult.Error!);
         }
 
         await _proposalRepository.AddAsync(proposal, cancellationToken);
         await _unitOfWork.SaveEntitiesAsync(cancellationToken);
 
-        return Result.Success();
+        return Result.Success(proposal.Id);
     }
 }

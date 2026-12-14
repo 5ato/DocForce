@@ -78,7 +78,7 @@ public class CreateProposalCommandHandler : IRequestHandler<CreateProposalComman
             request.Title,
             request.Content,
             request.ExpiresAt,
-            [.. canVote.Select(v => v.Id)],
+            [.. canVote.Select(v => v.UserId)],
             request.Description);
         if (newProposalResult.IsFailure)
             return newProposalResult;

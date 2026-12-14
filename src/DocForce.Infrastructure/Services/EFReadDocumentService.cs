@@ -149,8 +149,7 @@ public class EFReadDocumentService(ApplicationContext context) : IReadDocumentSe
 
         return await _context.VersionDocuments
             .AsNoTracking()
-            .Where(v => v.DocumentId == documentId)
-            .OrderBy(v => v.Version)
+            .Where(v => v.DocumentId == documentId && v.Version == version)
             .Select(v => new VersionDocumentCheckpointDetailDTO(
                 v.Id,
                 v.Version,

@@ -89,7 +89,7 @@ public class UserController : ControllerBase
     {
         var result = await _sender.Send(
             new GetAllMyProposalsQuery(
-                status, communityId, page, pageSize),
+                User.GetUserId(), status, communityId, page, pageSize),
             cancellationToken);
 
         return Ok(result);

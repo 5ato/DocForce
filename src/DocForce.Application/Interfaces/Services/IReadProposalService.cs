@@ -7,7 +7,7 @@ namespace DocForce.Application.Interfaces.Services;
 public interface IReadProposalService
 {
     Task<PagedResult<MyProposalDetailListItemDTO>> GetAllMyProposals(
-        int page, int pageSize, ProposalStatus? status = null, Guid? communityId = null, CancellationToken cancellationToken = default);
+        int page, int pageSize, Guid authorId, ProposalStatus? status = null, Guid? communityId = null, CancellationToken cancellationToken = default);
 
     Task<PagedResult<WaitingVoteDetailListItemDTO>> GetAllWaitingMyVote(
         Guid userId, int page, int pageSize, Guid? communityId = null, CancellationToken cancellationToken = default);
