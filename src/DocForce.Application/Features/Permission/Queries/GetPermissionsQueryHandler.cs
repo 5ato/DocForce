@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Permission;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Share;
 
@@ -8,9 +7,9 @@ namespace DocForce.Application.Features.Permission.Queries;
 
 public record GetPermissionsQuery(
     int Page = 1,
-    int PageSize = 20) : IRequest<PagedResult<PermissionDTO>>;
+    int PageSize = 20) : IRequest<PagedResult<PermissionListItemDTO>>;
 
-public class GetPermissionsQueryHandler : IRequestHandler<GetPermissionsQuery, PagedResult<PermissionDTO>>
+public class GetPermissionsQueryHandler : IRequestHandler<GetPermissionsQuery, PagedResult<PermissionListItemDTO>>
 {
     private readonly IReadPermissionService _readPermissionService;
 
@@ -19,7 +18,7 @@ public class GetPermissionsQueryHandler : IRequestHandler<GetPermissionsQuery, P
         _readPermissionService = readPermissionService;
     }
 
-    public async ValueTask<PagedResult<PermissionDTO>> Handle(GetPermissionsQuery request, CancellationToken cancellationToken = default)
+    public async ValueTask<PagedResult<PermissionListItemDTO>> Handle(GetPermissionsQuery request, CancellationToken cancellationToken = default)
     {
         var pageNumber = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize switch

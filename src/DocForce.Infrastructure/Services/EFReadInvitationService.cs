@@ -1,7 +1,5 @@
-﻿using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Community;
-using DocForce.Application.DTOs.Invitation;
-using DocForce.Application.DTOs.User;
+﻿using DocForce.Application.DTOs;
+using DocForce.Application.DTOs.Auth;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +10,12 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
 {
     private readonly ApplicationContext _context = context;
 
-    public async Task<InvitationDetailDTO?> GetDetailInvitation(Guid id, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistInvitation(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Invitations.AnyAsync(i => i.Id == id, cancellationToken);
+    }
+
+    public async Task<InvitationPreviewDTO?> GetDetailInvitation(Guid id, Guid userId, CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
 
@@ -33,19 +36,14 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
             .Join(_context.Users,
                 x => x.Invitation.CreatedBy,
                 u => u.Id,
-                (x, u) => new InvitationDetailDTO(
-                    x.Invitation.Id,
-                    new CommunityDTO(x.Community.Id, x.Community.Name, x.Community.OwnerId),
-                    new RoleDTO(x.Role.Id, x.Role.CommunityId, x.Role.Name),
-                    x.Invitation.ExpiresAt,
-                    x.Invitation.MaxUses,
-                    x.Invitation.UsedCount,
-                    x.Invitation.CreatedAt,
-                    new UserDTO(u.Id, u.Username, u.CreatedAt)))
+                (x, u) => new { x.Invitation, x.Community, x.Role, CreatedBy = u })
+            .Select(x => new InvitationPreviewDTO(
+                x.Community.Id, x.Community.Name, x.Role.Name, x.Invitation.ExpiresAt,
+                x.Community.Members.Any(m => m.UserId == userId && m.LeftAt == null)))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<PagedResult<InvitationDTO>> GetInvitationsInCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<InvitationListItemDTO>> GetInvitationsInCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Invitations
             .AsNoTracking()
@@ -53,16 +51,23 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
                 && i.RevokedAt == null 
                 && (i.MaxUses == null || i.UsedCount < i.MaxUses) 
                 && i.ExpiresAt > DateTime.UtcNow)
-            .OrderByDescending(i => i.CreatedAt)
-            .Select(i => new InvitationDTO(
-                i.Id,
-                i.CommunityId,
-                i.RoleId,
-                i.ExpiresAt,
-                i.MaxUses,
-                i.UsedCount,
-                i.CreatedAt,
-                i.CreatedBy));
+            .Join(_context.Roles,
+                i => i.RoleId,
+                r => r.Id,
+                (i, r) => new { Invitation = i, Role = r})
+            .Join(_context.Users,
+                x => x.Invitation.CreatedBy,
+                u => u.Id,
+                (x, u) => new { x.Invitation, x.Role, CreatedBy = u })
+            .OrderByDescending(x => x.Invitation.CreatedAt)
+            .Select(x => new InvitationListItemDTO(
+                x.Invitation.Id,
+                new RoleRefDTO(x.Role.Id, x.Role.Name),
+                new UserRefDTO(x.CreatedBy.Id, x.CreatedBy.Username),
+                x.Invitation.CreatedAt,
+                x.Invitation.ExpiresAt,
+                x.Invitation.MaxUses,
+                x.Invitation.UsedCount));
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -71,7 +76,7 @@ public class EFReadInvitationService(ApplicationContext context) : IReadInvitati
             .Take(pageSize)
             .ToListAsync(cancellationToken);
         
-        return new PagedResult<InvitationDTO>()
+        return new PagedResult<InvitationListItemDTO>()
         {
             Items = items,
             TotalCount = totalCount,

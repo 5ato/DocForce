@@ -1,8 +1,6 @@
-﻿using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Community;
-using DocForce.Application.DTOs.Permission;
-using DocForce.Application.DTOs.User;
+﻿using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
+using DocForce.Domain.Communities;
 using DocForce.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,29 +10,43 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
 {
     private readonly ApplicationContext _context = context;
 
-    public async Task<PagedResult<CommunityDTO>> GetAllByOwnerId(
-        Guid ownerId,
+    public async Task<PagedResult<CommunityListItemDTO>> GetAllByUserId(
+        Guid userId,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.Communities
+        var query = _context.Members
             .AsNoTracking()
-            .Where(c => c.OwnerId == ownerId);
+            .Where(m => m.UserId == userId && m.LeftAt == null);
 
-        var totalCount = await GetCountCommunityPerUser(ownerId, cancellationToken);
+        var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
-            .OrderBy(c => c.Name)
+            .Join(_context.Communities,
+                m => m.CommunityId,
+                c => c.Id,
+                (m, c) => new { Community = c, Member = m })
+            .Join(_context.Users,
+                x => x.Community.OwnerId,
+                u => u.Id,
+                (x, u) => new { x.Community, x.Member, Owner = u })
+            .Join(_context.Roles,
+                x => x.Member.RoleId,
+                r => r.Id,
+                (x, r) => new { x.Community, x.Member, x.Owner, Role = r })
+            .OrderBy(x => x.Community.CreatedAt)
+            .Select(x => new CommunityListItemDTO(
+                x.Community.Id, x.Community.Name,
+                new UserRefDTO(x.Owner.Id, x.Owner.Username),
+                x.Community.Members.Count(m => m.LeftAt == null),
+                new RoleRefDTO(x.Role.Id, x.Role.Name),
+                x.Community.OwnerId == userId))
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => new CommunityDTO(
-                c.Id,
-                c.Name,
-                c.OwnerId))
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<CommunityDTO>
+        return new PagedResult<CommunityListItemDTO>
         {
             Items = items,
             PageNumber = page,
@@ -43,39 +55,41 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
         };
     }
 
-    public async Task<int> GetCountCommunityPerUser(Guid ownerId, CancellationToken cancellationToken = default)
-    {
-        return await _context.Communities.CountAsync(c => c.OwnerId == ownerId, cancellationToken);
-    }
-
-    public async Task<PagedResult<CommunitySearchListItem>> Search(
+    public async Task<PagedResult<CommunitySearchItemDTO>> Search(
         string? search,
+        Guid userId,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.Communities.AsNoTracking().AsQueryable();
+        var query = _context.Communities
+            .AsNoTracking()
+            .Join(_context.Users,
+                c => c.OwnerId,
+                u => u.Id,
+                (c, u) => new { Community = c, Owner = u });
 
         if (!string.IsNullOrEmpty(search))
         {
             var escapedName = EscapeLikePattern(search.Trim());
-            query = query.Where(c => EF.Functions.ILike(c.Name, $"%{escapedName}%", "\\"));
+            query = query.Where(c => EF.Functions.ILike(c.Community.Name, $"%{escapedName}%", "\\"));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
-            .OrderBy(c => c.Name)
+            .OrderBy(c => c.Community.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => new CommunitySearchListItem(
-                c.Id,
-                c.Name,
-                c.OwnerId,
-                c.Members.Count))
+            .Select(x => new CommunitySearchItemDTO(
+                x.Community.Id,
+                x.Community.Name,
+                new UserRefDTO(x.Owner.Id, x.Owner.Username),
+                x.Community.Members.Count,
+                x.Community.Members.Any(m => m.UserId == userId && m.LeftAt == null)))
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<CommunitySearchListItem>
+        return new PagedResult<CommunitySearchItemDTO>
         {
             Items = items,
             PageNumber = page,
@@ -90,23 +104,29 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
             .Replace("%", "\\%")
             .Replace("_", "\\_");
 
-    public async Task<CommunityDTO?> GetById(Guid id, CancellationToken cancellationToken = default)
-    {
-        return await _context.Communities
-            .AsNoTracking()
-            .Select(c => new CommunityDTO(c.Id, c.Name, c.OwnerId))
-            .FirstOrDefaultAsync(cancellationToken);
-    }
-
-    public async Task<PagedResult<MemberWithRolesDTO>> GetAllMembersWithRoleCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<MemberListItemDTO>> GetAllMembersWithRoleCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Members
             .AsNoTracking()
             .Where(m => m.CommunityId == communityId && m.LeftAt == null)
-            .OrderBy(m => m.CreatedAt)
-            .Select(m => new MemberWithRolesDTO(
-                m.Id, m.UserId, m.CommunityId, m.CreatedAt,
-                new RoleDTO(m.Role!.Id, m.Role.CommunityId, m.Role.Name)));
+            .Join(_context.Users,
+                m => m.UserId,
+                u => u.Id,
+                (m, u) => new { Member = m, User = u })
+            .Join(_context.Roles,
+                x => x.Member.RoleId,
+                r => r.Id,
+                (x, r) => new { x.Member, x.User, Role = r})
+            .Join(_context.Communities,
+                x => x.Member.CommunityId,
+                c => c.Id,
+                (x, c) => new { x.Member, x.User, x.Role, Community = c})
+            .OrderBy(x => x.Member.CreatedAt)
+            .Select(x => new MemberListItemDTO(
+                x.Member.Id,
+                new UserRefDTO(x.User.Id, x.User.Username),
+                new RoleRefDTO(x.Role.Id, x.Role.Name),
+                x.Community.OwnerId == x.Member.UserId, x.Member.CreatedAt));
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -115,7 +135,7 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<MemberWithRolesDTO>()
+        return new PagedResult<MemberListItemDTO>()
         {
             Items = items,
             TotalCount = totalCount,
@@ -124,21 +144,21 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
         };
     }
 
-    public async Task<PagedResult<RoleWithPermissionsDTO>> GetAllRolesWithPermissions(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<RoleListItemDTO>> GetAllRolesWithPermissions(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Roles
             .AsNoTracking()
             .Where(r => r.CommunityId == communityId)
             .OrderBy(r => r.Name)
-            .Select(r => new RoleWithPermissionsDTO(
+            .Select(r => new RoleListItemDTO(
                 r.Id,
-                r.CommunityId,
                 r.Name,
+                Role.DefaultRoles.Contains(r.Name),
                 r.PermissionRoles
                     .Join(_context.Permissions,
                         pr => pr.PermissionId,
                         p => p.Id,
-                        (pr, p) => new PermissionDTO(p.Id, p.Name))
+                        (pr, p) => p.Name)
                     .ToList()));
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -148,7 +168,7 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<RoleWithPermissionsDTO>()
+        return new PagedResult<RoleListItemDTO>()
         {
             Items = items,
             TotalCount = totalCount,
@@ -157,7 +177,7 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
         };
     }
 
-    public async Task<MyCommunityDetailDTO?> GetMyDetailCommunityById(Guid id, Guid userId, CancellationToken cancellationToken = default)
+    public async Task<CommunityDetailDTO?> GetMyDetailCommunityById(Guid id, Guid userId, CancellationToken cancellationToken = default)
     {
         return await _context.Communities
             .AsNoTracking()
@@ -175,20 +195,20 @@ public class EFReadCommunityService(ApplicationContext context) : IReadCommunity
                 x => x.Member.RoleId,
                 r => r.Id,
                 (x, r) => new { x.Community, x.Member, x.Owner, Role = r })
-            .Select(x => new MyCommunityDetailDTO(
+            .Select(x => new CommunityDetailDTO(
                 x.Community.Id, x.Community.Name,
-                new UserDTO(x.Owner.Id, x.Owner.Username, x.Owner.CreatedAt),
+                new UserRefDTO(x.Owner.Id, x.Owner.Username),
                 x.Community.CreatedAt,
                 x.Community.Members.Count(m => m.LeftAt == null),
-                new MembershipDTO(
+                new MyMembershipDTO(
                     x.Member.Id, x.Member.CreatedAt, x.Community.OwnerId == userId,
-                    new RoleDTO(x.Role.Id, x.Role.CommunityId, x.Role.Name),
+                    new RoleRefDTO(x.Role.Id, x.Role.Name),
                     _context.PermissionRoles
                         .Where(pr => pr.RoleId == x.Role.Id)
                         .Join(_context.Permissions,
                             pr => pr.PermissionId,
                             p => p.Id,
-                            (pr, p) => new PermissionDTO(p.Id, p.Name))
+                            (pr, p) => p.Name)
                         .ToList())))
             .SingleOrDefaultAsync(cancellationToken);
     }

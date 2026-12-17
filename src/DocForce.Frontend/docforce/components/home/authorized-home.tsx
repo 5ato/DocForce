@@ -13,11 +13,11 @@ import { AppHeader } from "@/components/layout/app-header";
 import { StatusBadge } from "@/components/proposals/status-badge";
 import { VoteTally } from "@/components/proposals/vote-tally";
 import type {
-  CommunityDTO,
+  CommunityListItemDTO,
   MyProposalListItem,
   PagedResult,
+  PendingVoteListItem,
   UserDTO,
-  WaitingVoteListItem,
 } from "@/lib/api-types";
 import { toCount } from "@/lib/api-types";
 import { formatDate, isExpired, isExpiringSoon } from "@/lib/format-date";
@@ -84,28 +84,28 @@ export function AuthorizedHome({ created }: { created: boolean }) {
   const [me, setMe] = useState<UserDTO | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  const [pending, setPending] = useState<SectionState<WaitingVoteListItem>>(
+  const [pending, setPending] = useState<SectionState<PendingVoteListItem>>(
     initialSection,
   );
   const [mine, setMine] = useState<SectionState<MyProposalListItem>>(
     initialSection,
   );
-  const [communities, setCommunities] = useState<SectionState<CommunityDTO>>(
-    initialSection,
-  );
+  const [communities, setCommunities] = useState<
+    SectionState<CommunityListItemDTO>
+  >(initialSection);
 
   // Чистые fetch-функции без setState: состояние применяем в .then()
   // колбэках эффекта и обработчиков (правило set-state-in-effect).
   const fetchPendingPage = useCallback(
     (page: number) =>
-      fetchJson<PagedResult<WaitingVoteListItem>>(
+      fetchJson<PagedResult<PendingVoteListItem>>(
         `/api/users/me/pending-votes?page=${page}&pageSize=${PAGE_SIZE}`,
       ),
     [],
   );
 
   function applyPendingResult(
-    result: { status: number; data: PagedResult<WaitingVoteListItem> | null },
+    result: { status: number; data: PagedResult<PendingVoteListItem> | null },
     page: number,
     append: boolean,
   ) {
@@ -127,7 +127,8 @@ export function AuthorizedHome({ created }: { created: boolean }) {
         ? [
             ...prev.items,
             ...data.items.filter(
-              (item) => !prev.items.some((old) => old.voteId === item.voteId),
+              (item) =>
+                !prev.items.some((old) => old.proposalId === item.proposalId),
             ),
           ]
         : data.items,
@@ -172,7 +173,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
             ...prev.items,
             ...data.items.filter(
               (item) =>
-                !prev.items.some((old) => old.proposalId === item.proposalId),
+                !prev.items.some((old) => old.id === item.id),
             ),
           ]
         : data.items,
@@ -187,14 +188,14 @@ export function AuthorizedHome({ created }: { created: boolean }) {
 
   const fetchCommunitiesPage = useCallback(
     (page: number) =>
-      fetchJson<PagedResult<CommunityDTO>>(
+      fetchJson<PagedResult<CommunityListItemDTO>>(
         `/api/communities?page=${page}&pageSize=${PAGE_SIZE}`,
       ),
     [],
   );
 
   function applyCommunitiesResult(
-    result: { status: number; data: PagedResult<CommunityDTO> | null },
+    result: { status: number; data: PagedResult<CommunityListItemDTO> | null },
     page: number,
     append: boolean,
   ) {
@@ -255,7 +256,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
   }, [fetchPendingPage, fetchMinePage, fetchCommunitiesPage]);
 
   function retryPending() {
-    setPending({ ...initialSection<WaitingVoteListItem>(), status: "loading" });
+    setPending({ ...initialSection<PendingVoteListItem>(), status: "loading" });
     void fetchPendingPage(1).then((result) =>
       applyPendingResult(result, 1, false),
     );
@@ -283,7 +284,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
   }
 
   function retryCommunities() {
-    setCommunities({ ...initialSection<CommunityDTO>(), status: "loading" });
+    setCommunities({ ...initialSection<CommunityListItemDTO>(), status: "loading" });
     void fetchCommunitiesPage(1).then((result) =>
       applyCommunitiesResult(result, 1, false),
     );
@@ -406,7 +407,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
               {communities.items.length > 0 && (
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {communities.items.map((community) => {
-                    const isOwner = !!me && community.ownerId === me.id;
+                    const isOwner = community.isOwner;
                     return (
                       <Link
                         key={community.id}
@@ -516,7 +517,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                     const soon = !expired && isExpiringSoon(item.expiresAt);
                     return (
                       <article
-                        key={item.voteId}
+                        key={item.proposalId}
                         className="py-4"
                         style={{ borderBottom: "1px solid var(--border)" }}
                       >
@@ -535,6 +536,11 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                               {" · "}
                               {item.community.name}
                               {" · "}
+                              {item.isBaseOutdated && (
+                                <span style={{ color: "var(--warning)", fontWeight: 600 }}>
+                                  основание устарело ·{" "}
+                                </span>
+                              )}
                               {item.author.username},{" "}
                               <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
                             </p>
@@ -631,7 +637,7 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                     const isOpen = statusNum === 0;
                     return (
                       <article
-                        key={item.proposalId}
+                        key={item.id}
                         className="py-4"
                         style={{ borderBottom: "1px solid var(--border)" }}
                       >
@@ -664,6 +670,14 @@ export function AuthorizedHome({ created }: { created: boolean }) {
                                 </>
                               ) : (
                                 "закрыто"
+                              )}
+                              {item.resultingVersion && (
+                                <>
+                                  {" · "}
+                                  <span className="mono">
+                                    v{toCount(item.resultingVersion.version)}
+                                  </span>
+                                </>
                               )}
                             </p>
                           </div>

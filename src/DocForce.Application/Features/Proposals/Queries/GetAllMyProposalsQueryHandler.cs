@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Proposals;
 using DocForce.Share;
@@ -12,9 +11,9 @@ public record GetAllMyProposalsQuery(
     ProposalStatus? Status = null,
     Guid? CommunityId = null,
     int Page = 1,
-    int PageSize = 20) : IRequest<PagedResult<MyProposalDetailListItemDTO>>;
+    int PageSize = 20) : IRequest<PagedResult<MyProposalListItemDTO>>;
 
-public class GetAllMyProposalsQueryHandler : IRequestHandler<GetAllMyProposalsQuery, PagedResult<MyProposalDetailListItemDTO>>
+public class GetAllMyProposalsQueryHandler : IRequestHandler<GetAllMyProposalsQuery, PagedResult<MyProposalListItemDTO>>
 {
     private readonly IReadProposalService _readProposalService;
 
@@ -23,7 +22,7 @@ public class GetAllMyProposalsQueryHandler : IRequestHandler<GetAllMyProposalsQu
         _readProposalService = readProposalService;
     }
 
-    public async ValueTask<PagedResult<MyProposalDetailListItemDTO>> Handle(GetAllMyProposalsQuery request, CancellationToken cancellationToken = default)
+    public async ValueTask<PagedResult<MyProposalListItemDTO>> Handle(GetAllMyProposalsQuery request, CancellationToken cancellationToken = default)
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize switch

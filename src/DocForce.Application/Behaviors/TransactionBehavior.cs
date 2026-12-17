@@ -21,12 +21,12 @@ public class TransactionBehavior<TRequest, TResponse>(
     public async ValueTask<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken = default)
     {
         if (request is not ITransaction transation)
-            return await next();
+            return await next(cancellationToken);
 
         await _unitOfWork.BeginTransactionAsync(transation.IsolationLevel, cancellationToken);
         try
         {
-            var response = await next();
+            var response = await next(cancellationToken);
             if (response is Result { IsFailure: true })
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);

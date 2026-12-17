@@ -1,5 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Document;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Common;
 using DocForce.Domain.Common.Errors;
@@ -9,9 +9,9 @@ namespace DocForce.Application.Features.Documents.Queries;
 
 public record GetDocumentVersionQuery(
     Guid DocumentId,
-    int Version) : IRequest<Result<VersionDocumentCheckpointDetailDTO>>;
+    int Version) : IRequest<Result<VersionDetailDTO>>;
 
-public class GetDocumentVersionQueryHandler : IRequestHandler<GetDocumentVersionQuery, Result<VersionDocumentCheckpointDetailDTO>>
+public class GetDocumentVersionQueryHandler : IRequestHandler<GetDocumentVersionQuery, Result<VersionDetailDTO>>
 {
     private readonly IDocumentRepository _documentRepository;
     private readonly IReadDocumentService _readDocumentService;
@@ -22,13 +22,18 @@ public class GetDocumentVersionQueryHandler : IRequestHandler<GetDocumentVersion
         _readDocumentService = readDocumentService;
     }
 
-    public async ValueTask<Result<VersionDocumentCheckpointDetailDTO>> Handle(
+    public async ValueTask<Result<VersionDetailDTO>> Handle(
         GetDocumentVersionQuery request, CancellationToken cancellationToken = default)
     {
         if (!await _documentRepository.ExistVersionByDocumentId(request.DocumentId, request.Version, cancellationToken))
-            return Result.Failure<VersionDocumentCheckpointDetailDTO>(new NotFoundError("VersionDocument.NotFound", "Version not founded"));
+            return Result.Failure<VersionDetailDTO>(new NotFoundError("VersionDocument.NotFound", "Version not founded"));
 
-        return await _readDocumentService.GetVersionDocumentCheckpointDetail(
+        var result = await _readDocumentService.GetVersionDocumentCheckpointDetail(
             request.DocumentId, request.Version, cancellationToken);
+
+        if (result == null)
+            return Result.Failure<VersionDetailDTO>(new NotFoundError("VersionDocument.NotFound", "Version not founded"));
+
+        return result;
     }
 }

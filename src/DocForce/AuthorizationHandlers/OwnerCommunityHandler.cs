@@ -1,36 +1,51 @@
-﻿using DocForce.API.Extensions;
+﻿using DocForce.API.Authorization;
+using DocForce.API.Extensions;
 using DocForce.Domain.Communities;
 using Microsoft.AspNetCore.Authorization;
 
 namespace DocForce.API.AuthorizationHandlers;
 
-public class OwnerCommunityRequirement : IAuthorizationRequirement;
+public sealed record OwnerCommunityRequirement(ResourceScope Scope) : IAuthorizationRequirement;
 
 public class OwnerCommunityHandler : AuthorizationHandler<OwnerCommunityRequirement>
 {
     private readonly IHttpContextAccessor _accessor;
+    private readonly ICommunityScopeResolver _scopeResolver;
     private readonly ICommunityRepository _communityRepository;
-    public OwnerCommunityHandler(IHttpContextAccessor accessor, ICommunityRepository communityRepository)
+
+    public OwnerCommunityHandler(
+        IHttpContextAccessor accessor,
+        ICommunityScopeResolver scopeResolver,
+        ICommunityRepository communityRepository)
     {
         _accessor = accessor;
+        _scopeResolver = scopeResolver;
         _communityRepository = communityRepository;
     }
 
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, OwnerCommunityRequirement requirement)
+    protected override async Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        OwnerCommunityRequirement requirement)
     {
         var httpContext = _accessor.HttpContext;
-        if (httpContext == null) return;
-
-        var routeValues = httpContext.Request.RouteValues;
-        if (!routeValues.TryGetValue("communityId", out var rawCommunityId) ||
-            !Guid.TryParse(rawCommunityId?.ToString(), out var communityId))
+        if (httpContext == null)
             return;
 
-        var userId = httpContext.User.GetUserId();
-        var community = await _communityRepository.GetById(communityId, httpContext.RequestAborted);
-        if (community == null || community.OwnerId != userId)
+        var communityId = await _scopeResolver.ResolveCommunityIdAsync(
+            requirement.Scope,
+            httpContext.RequestAborted);
+
+        if (communityId == null)
             return;
 
-        context.Succeed(requirement);
+        var userId = context.User.GetUserId();
+
+        if (await _communityRepository.IsOwner(
+                communityId.Value,
+                userId,
+                httpContext.RequestAborted))
+        {
+            context.Succeed(requirement);
+        }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Proposals;
 using DocForce.Share;

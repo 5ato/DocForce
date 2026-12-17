@@ -17,15 +17,12 @@ import { MarkdownContent } from "@/components/documents/markdown-content";
 import { VersionTimeline } from "@/components/documents/version-timeline";
 import { NETWORK_ERROR_TEXT, type ProblemDetails } from "@/lib/auth-client";
 import type {
-  DocumentBySlugDTO,
   DocumentDetailDTO,
-  MyCommunityDetailDTO,
-  PermissionDTO,
   UserDTO,
   VersionDetailDTO,
-  VersionListResponseDTO,
+  VersionTimelineDTO,
 } from "@/lib/api-types";
-import { hasPermission, toCount } from "@/lib/api-types";
+import { toCount } from "@/lib/api-types";
 import { formatDate } from "@/lib/format-date";
 
 type LoadState = "loading" | "ready" | "notfound" | "error";
@@ -67,7 +64,6 @@ export function DocumentPage({
 
   const [doc, setDoc] = useState<DocumentDetailDTO | null>(null);
   const [docState, setDocState] = useState<LoadState>("loading");
-  const [permissions, setPermissions] = useState<PermissionDTO[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -83,7 +79,6 @@ export function DocumentPage({
   useEffect(() => {
     let cancelled = false;
     const docPath = `/api/communities/${encodeURIComponent(communityId)}/documents/by-slug/${encodeURIComponent(slug)}`;
-    const detailPath = `/api/communities/${encodeURIComponent(communityId)}`;
 
     void fetch(docPath)
       .then(async (response) => {
@@ -100,15 +95,15 @@ export function DocumentPage({
           setDocState("error");
           return;
         }
-        const data = (await response.json()) as DocumentBySlugDTO;
+        const data = (await response.json()) as DocumentDetailDTO;
         if (cancelled) return;
-        setDoc(data.document);
+        setDoc(data);
         setDocState("ready");
         // Запоминаем текущую версию: нужна как baseVersionId для proposal.
         try {
           sessionStorage.setItem(
-            `docforce:current-version:${data.document.id}`,
-            data.document.currentVersion.id,
+            `docforce:current-version:${data.id}`,
+            data.currentVersion.id,
           );
         } catch {
           // sessionStorage может быть недоступен — значение также в ссылке ниже.
@@ -116,19 +111,6 @@ export function DocumentPage({
       })
       .catch(() => {
         if (!cancelled) setDocState("error");
-      });
-
-    void fetch(detailPath)
-      .then(async (response) => {
-        if (cancelled) return;
-        if (response.status === 401) setSessionExpired(true);
-        else if (response.ok) {
-          const data = (await response.json()) as MyCommunityDetailDTO;
-          setPermissions(data.myMembership?.permissions ?? []);
-        }
-      })
-      .catch(() => {
-        // Без detail просто не покажем кнопки по правам.
       });
 
     void fetch("/api/users/me")
@@ -169,7 +151,7 @@ export function DocumentPage({
     enabled: !!docId,
     staleTime: 30_000,
     queryFn: () =>
-      fetchJsonOrThrow<VersionListResponseDTO>(
+      fetchJsonOrThrow<VersionTimelineDTO>(
         `/api/documents/${encodeURIComponent(docId)}/versions`,
       ),
   });
@@ -227,6 +209,7 @@ export function DocumentPage({
         createdAt: doc.currentVersion.createdAt,
         author: doc.currentVersion.author,
         proposal: null,
+        previousVersion: null,
         isCurrent: true,
       }
     : null;
@@ -420,8 +403,8 @@ export function DocumentPage({
     }
   }
 
-  const canPropose = hasPermission(permissions, "proposalcreate");
-  const canDelete = hasPermission(permissions, "documentdelete");
+  const canPropose = !!doc?.permissions?.canPropose;
+  const canDelete = !!doc?.permissions?.canDelete;
   const currentVersionId = doc?.currentVersion.id;
   const proposeHref = currentVersionId
     ? `/c/${communityId}/d/${slug}/edit?baseVersionId=${currentVersionId}`
@@ -545,13 +528,9 @@ export function DocumentPage({
                     toCount(doc.openProposalsCount) > 0 &&
                     ` · открытых предложений: ${toCount(doc.openProposalsCount)}`}
                 </p>
-                {displayedDetail?.proposal &&
-                  (displayedDetail.proposal.id ??
-                    displayedDetail.proposal.proposalId) && (
+                {displayedDetail?.proposal && (
                   <p className="mt-1 text-[13px] leading-[18px]">
-                    <Link
-                      href={`/proposals/${displayedDetail.proposal.id ?? displayedDetail.proposal.proposalId}`}
-                    >
+                    <Link href={`/proposals/${displayedDetail.proposal.id}`}>
                       Предложение
                       {displayedDetail.proposal.title
                         ? `: ${displayedDetail.proposal.title}`

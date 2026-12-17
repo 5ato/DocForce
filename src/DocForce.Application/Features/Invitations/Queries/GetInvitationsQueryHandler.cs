@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Invitation;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Share;
 
@@ -9,9 +8,9 @@ namespace DocForce.Application.Features.Invitations.Queries;
 public record GetInvitationsQuery(
     Guid CommunityId,
     int Page = 1,
-    int PageSize = 20) : IRequest<PagedResult<InvitationDTO>>;
+    int PageSize = 20) : IRequest<PagedResult<InvitationListItemDTO>>;
 
-public class GetInvitationsQueryHandler : IRequestHandler<GetInvitationsQuery, PagedResult<InvitationDTO>>
+public class GetInvitationsQueryHandler : IRequestHandler<GetInvitationsQuery, PagedResult<InvitationListItemDTO>>
 {
     private readonly IReadInvitationService _readInvitationService;
 
@@ -20,7 +19,7 @@ public class GetInvitationsQueryHandler : IRequestHandler<GetInvitationsQuery, P
         _readInvitationService = readInvitationService;
     }
 
-    public async ValueTask<PagedResult<InvitationDTO>> Handle(GetInvitationsQuery request, CancellationToken cancellationToken = default)
+    public async ValueTask<PagedResult<InvitationListItemDTO>> Handle(GetInvitationsQuery request, CancellationToken cancellationToken = default)
     {
         int page = request.Page < 1 ? 1 : request.Page;
         int pageSize = request.PageSize switch

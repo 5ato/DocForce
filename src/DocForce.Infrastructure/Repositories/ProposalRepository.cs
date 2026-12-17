@@ -20,9 +20,39 @@ public class ProposalRepository(ApplicationContext context) : IProposalRepositor
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
+    public async Task<Guid?> GetCommunityIdByProposalId(Guid proposalId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Proposals
+            .AsNoTracking()
+            .Where(p => p.Id == proposalId)
+            .Join(_context.Documents,
+                p => p.DocumentId,
+                d => d.Id,
+                (p, d) => d)
+            .Select(d => (Guid?)d.CommunityId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<bool> IsAuthor(Guid proposalId, Guid authorid, CancellationToken cancellationToken = default)
     {
         return await _context.Proposals.AnyAsync(p => p.Id == proposalId && p.AuthorId == authorid, cancellationToken);
+    }
+
+    public async Task<bool> IsActiveAuthor(Guid proposalId, Guid authorId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Proposals
+            .AsNoTracking()
+            .Where(p => p.Id == proposalId && p.AuthorId == authorId)
+            .Join(_context.Documents,
+                p => p.DocumentId,
+                d => d.Id,
+                (p, d) => d)
+            .Where(d => d.DeletedAt == null)
+            .Join(_context.Members,
+                d => new { d.CommunityId, UserId = authorId },
+                m => new { m.CommunityId, m.UserId },
+                (d, m) => m)
+            .AnyAsync(m => m.LeftAt == null, cancellationToken);
     }
 
     public async Task<List<Proposal>> ListOpenByDocument(Guid documentId, CancellationToken cancellationToken = default)

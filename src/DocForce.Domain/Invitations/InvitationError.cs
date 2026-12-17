@@ -8,6 +8,16 @@ public class InvitationError : BaseError
     {
     }
 
+    public static InvitationError TokenGone() => new(
+        "Invitation.Expired",
+        "This token is already expired",
+        ErrorType.Gone);
+
+    public static InvitationError AlreadyMember() => new(
+        "Invitation.Already.Member",
+        "This user already member for community",
+        ErrorType.Conflict);
+
     public static InvitationError NotValid() => new(
         "Invitation.NotValid",
         "State of Invitation is not valid",

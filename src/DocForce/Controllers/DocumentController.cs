@@ -1,9 +1,8 @@
 ﻿using DocForce.API.Attributes;
+using DocForce.API.Authorization;
 using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Document;
-using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.DTOs;
 using DocForce.Application.Features.Documents.Commands;
 using DocForce.Application.Features.Documents.Queries;
 using DocForce.Application.Features.Proposals.Commands;
@@ -22,7 +21,7 @@ public class DocumentController(ISender sender) : ControllerBase
     private readonly ISender _sender = sender;
 
     [HttpGet]
-    [Authorize("CommunityMemberOnly")]
+    [Authorize(AuthorizationPolicies.DocumentMember)]
     [Route("{documentId:guid}")]
     [ProducesResponseType<DocumentDetailDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -30,13 +29,13 @@ public class DocumentController(ISender sender) : ControllerBase
         [FromRoute] Guid documentId,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(new GetDocumentQuery(documentId), cancellationToken);
+        var result = await _sender.Send(new GetDocumentQuery(documentId, User.GetUserId()), cancellationToken);
 
         return result.ToActionResult();
     }
 
     [HttpDelete]
-    [RequirePermission(Permission.DocumentDelete)]
+    [RequirePermission(Permission.DocumentDelete, ResourceScope.Document)]
     [Route("{documentId:guid}")]
     [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -52,8 +51,8 @@ public class DocumentController(ISender sender) : ControllerBase
 
     [HttpGet]
     [Route("{documentId:guid}/versions")]
-    [RequirePermission(Permission.DocumentRead)]
-    [ProducesResponseType<VersionDocumentTimelineDTO>(StatusCodes.Status200OK)]
+    [RequirePermission(Permission.DocumentRead, ResourceScope.Document)]
+    [ProducesResponseType<VersionTimelineDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDocumentVersions(
         [FromRoute] Guid documentId,
@@ -66,8 +65,8 @@ public class DocumentController(ISender sender) : ControllerBase
 
     [HttpGet]
     [Route("{documentId:guid}/versions/{version:int}")]
-    [RequirePermission(Permission.DocumentRead)]
-    [ProducesResponseType<VersionDocumentCheckpointDetailDTO>(StatusCodes.Status200OK)]
+    [RequirePermission(Permission.DocumentRead, ResourceScope.Document)]
+    [ProducesResponseType<VersionDetailDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDocumentVersion(
         [FromRoute] Guid documentId,
@@ -80,7 +79,7 @@ public class DocumentController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [RequirePermission(Permission.ProposalCreate)]
+    [RequirePermission(Permission.ProposalCreate, ResourceScope.Document)]
     [Route("{documentId:guid}/proposals")]
     [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -108,7 +107,7 @@ public class DocumentController(ISender sender) : ControllerBase
     }
 
     [HttpGet]
-    [Authorize("CommunityMemberOnly")]
+    [Authorize(AuthorizationPolicies.DocumentMember)]
     [Route("{documentId:guid}/proposals")]
     [ProducesResponseType<PagedResult<ProposalListItemDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProposals(
@@ -126,7 +125,7 @@ public class DocumentController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [RequirePermission(Permission.ProposalCreate)]
+    [RequirePermission(Permission.ProposalCreate, ResourceScope.Document)]
     [Route("{documentId:guid}/rollback")]
     [ProducesResponseType<Guid>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

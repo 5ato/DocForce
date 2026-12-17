@@ -25,15 +25,15 @@ internal sealed class RequestHandlerWrapper<TRequest, TResponse> : RequestHandle
         var handler = serviceProvider.GetRequiredService<IRequestHandler<TRequest, TResponse>>();
         var behaviors = serviceProvider.GetServices<IPipelineBehavior<TRequest, TResponse>>();
 
-        RequestHandlerDelegate<TResponse> pipeline = () => handler.Handle(typed, cancellationToken);
+        RequestHandlerDelegate<TResponse> pipeline = (ct) => handler.Handle(typed, ct);
 
         foreach (var behavior in behaviors)
         {
             var next = pipeline;
             var current = behavior;
-            pipeline = () => current.Handle(typed, next, cancellationToken);
+            pipeline = (ct) => current.Handle(typed, next, ct);
         }
 
-        return pipeline();
+        return pipeline(cancellationToken);
     }
 }

@@ -453,14 +453,14 @@
         ],
         "parameters": [
           {
-            "name": "Search",
+            "name": "search",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "Page",
+            "name": "page",
             "in": "query",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -468,11 +468,12 @@
                 "integer",
                 "string"
               ],
-              "format": "int32"
+              "format": "int32",
+              "default": 1
             }
           },
           {
-            "name": "PageSize",
+            "name": "pageSize",
             "in": "query",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -480,7 +481,8 @@
                 "integer",
                 "string"
               ],
-              "format": "int32"
+              "format": "int32",
+              "default": 20
             }
           }
         ],
@@ -490,17 +492,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCommunitySearchListItem"
+                  "$ref": "#/components/schemas/PagedResultOfCommunitySearchItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCommunitySearchListItem"
+                  "$ref": "#/components/schemas/PagedResultOfCommunitySearchItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCommunitySearchListItem"
+                  "$ref": "#/components/schemas/PagedResultOfCommunitySearchItemDTO"
                 }
               }
             }
@@ -634,17 +636,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCommunityDTO"
+                  "$ref": "#/components/schemas/PagedResultOfCommunityListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCommunityDTO"
+                  "$ref": "#/components/schemas/PagedResultOfCommunityListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCommunityDTO"
+                  "$ref": "#/components/schemas/PagedResultOfCommunityListItemDTO"
                 }
               }
             }
@@ -674,17 +676,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/MyCommunityDetailDTO"
+                  "$ref": "#/components/schemas/CommunityDetailDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MyCommunityDetailDTO"
+                  "$ref": "#/components/schemas/CommunityDetailDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MyCommunityDetailDTO"
+                  "$ref": "#/components/schemas/CommunityDetailDTO"
                 }
               }
             }
@@ -996,17 +998,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfMemberWithRolesDTO"
+                  "$ref": "#/components/schemas/PagedResultOfMemberListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfMemberWithRolesDTO"
+                  "$ref": "#/components/schemas/PagedResultOfMemberListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfMemberWithRolesDTO"
+                  "$ref": "#/components/schemas/PagedResultOfMemberListItemDTO"
                 }
               }
             }
@@ -1398,17 +1400,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfRoleWithPermissionsDTO"
+                  "$ref": "#/components/schemas/PagedResultOfRoleListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfRoleWithPermissionsDTO"
+                  "$ref": "#/components/schemas/PagedResultOfRoleListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfRoleWithPermissionsDTO"
+                  "$ref": "#/components/schemas/PagedResultOfRoleListItemDTO"
                 }
               }
             }
@@ -1582,17 +1584,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfInvitationDTO"
+                  "$ref": "#/components/schemas/PagedResultOfInvitationListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfInvitationDTO"
+                  "$ref": "#/components/schemas/PagedResultOfInvitationListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfInvitationDTO"
+                  "$ref": "#/components/schemas/PagedResultOfInvitationListItemDTO"
                 }
               }
             }
@@ -1943,17 +1945,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentDetailUserView"
+                  "$ref": "#/components/schemas/DocumentDetailDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentDetailUserView"
+                  "$ref": "#/components/schemas/DocumentDetailDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentDetailUserView"
+                  "$ref": "#/components/schemas/DocumentDetailDTO"
                 }
               }
             }
@@ -2141,17 +2143,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionDocumentTimelineDTO"
+                  "$ref": "#/components/schemas/VersionTimelineDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionDocumentTimelineDTO"
+                  "$ref": "#/components/schemas/VersionTimelineDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionDocumentTimelineDTO"
+                  "$ref": "#/components/schemas/VersionTimelineDTO"
                 }
               }
             }
@@ -2211,17 +2213,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionDocumentCheckpointDetailDTO"
+                  "$ref": "#/components/schemas/VersionDetailDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionDocumentCheckpointDetailDTO"
+                  "$ref": "#/components/schemas/VersionDetailDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionDocumentCheckpointDetailDTO"
+                  "$ref": "#/components/schemas/VersionDetailDTO"
                 }
               }
             }
@@ -2624,17 +2626,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationDetailDTO"
+                  "$ref": "#/components/schemas/InvitationPreviewDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationDetailDTO"
+                  "$ref": "#/components/schemas/InvitationPreviewDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationDetailDTO"
+                  "$ref": "#/components/schemas/InvitationPreviewDTO"
                 }
               }
             }
@@ -2655,6 +2657,66 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitations/{invitationId}": {
+      "get": {
+        "tags": [
+          "Invitation"
+        ],
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationTokenResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationTokenResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationTokenResponse"
                 }
               }
             }
@@ -2820,17 +2882,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfPermissionDTO"
+                  "$ref": "#/components/schemas/PagedResultOfPermissionListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfPermissionDTO"
+                  "$ref": "#/components/schemas/PagedResultOfPermissionListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfPermissionDTO"
+                  "$ref": "#/components/schemas/PagedResultOfPermissionListItemDTO"
                 }
               }
             }
@@ -3238,17 +3300,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserDTO"
+                  "$ref": "#/components/schemas/UserProfileDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserDTO"
+                  "$ref": "#/components/schemas/UserProfileDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserDTO"
+                  "$ref": "#/components/schemas/UserProfileDTO"
                 }
               }
             }
@@ -3470,17 +3532,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfWaitingVoteDetailListItemDTO"
+                  "$ref": "#/components/schemas/PagedResultOfPendingVoteListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfWaitingVoteDetailListItemDTO"
+                  "$ref": "#/components/schemas/PagedResultOfPendingVoteListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfWaitingVoteDetailListItemDTO"
+                  "$ref": "#/components/schemas/PagedResultOfPendingVoteListItemDTO"
                 }
               }
             }
@@ -3542,17 +3604,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfMyProposalDetailListItemDTO"
+                  "$ref": "#/components/schemas/PagedResultOfMyProposalListItemDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfMyProposalDetailListItemDTO"
+                  "$ref": "#/components/schemas/PagedResultOfMyProposalListItemDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfMyProposalDetailListItemDTO"
+                  "$ref": "#/components/schemas/PagedResultOfMyProposalListItemDTO"
                 }
               }
             }
@@ -3615,11 +3677,14 @@
           }
         }
       },
-      "CommunityDTO": {
+      "CommunityDetailDTO": {
         "required": [
           "id",
           "name",
-          "ownerId"
+          "owner",
+          "createdAt",
+          "membersCount",
+          "myMembership"
         ],
         "type": "object",
         "properties": {
@@ -3630,31 +3695,12 @@
           "name": {
             "type": "string"
           },
-          "ownerId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "CommunitySearchListItem": {
-        "required": [
-          "id",
-          "name",
-          "ownerId",
-          "membersCount"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+          "owner": {
+            "$ref": "#/components/schemas/UserRefDTO"
           },
-          "name": {
-            "type": "string"
-          },
-          "ownerId": {
+          "createdAt": {
             "type": "string",
-            "format": "uuid"
+            "format": "date-time"
           },
           "membersCount": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -3663,6 +3709,95 @@
               "string"
             ],
             "format": "int32"
+          },
+          "myMembership": {
+            "$ref": "#/components/schemas/MyMembershipDTO"
+          }
+        }
+      },
+      "CommunityListItemDTO": {
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "membersCount",
+          "myRole",
+          "isOwner"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "membersCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "myRole": {
+            "$ref": "#/components/schemas/RoleRefDTO"
+          },
+          "isOwner": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CommunityRefDTO": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CommunitySearchItemDTO": {
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "membersCount",
+          "isMember"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "membersCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isMember": {
+            "type": "boolean"
           }
         }
       },
@@ -3747,15 +3882,14 @@
           }
         }
       },
-      "DocumentDetailDTO": {
+      "DocumentCurrentVersionDTO": {
         "required": [
           "id",
-          "slug",
-          "communityId",
+          "version",
+          "title",
+          "content",
           "createdAt",
-          "owner",
-          "currentVersion",
-          "openProposalsCount"
+          "author"
         ],
         "type": "object",
         "properties": {
@@ -3763,22 +3897,62 @@
             "type": "string",
             "format": "uuid"
           },
-          "slug": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
             "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          }
+        }
+      },
+      "DocumentDetailDTO": {
+        "required": [
+          "id",
+          "communityId",
+          "slug",
+          "createdAt",
+          "owner",
+          "currentVersion",
+          "openProposalsCount",
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
           },
           "communityId": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
           },
           "createdAt": {
             "type": "string",
             "format": "date-time"
           },
           "owner": {
-            "$ref": "#/components/schemas/UserDTO"
+            "$ref": "#/components/schemas/UserRefDTO"
           },
           "currentVersion": {
-            "$ref": "#/components/schemas/VersionDocumentDetailDTO"
+            "$ref": "#/components/schemas/DocumentCurrentVersionDTO"
           },
           "openProposalsCount": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -3787,94 +3961,27 @@
               "string"
             ],
             "format": "int32"
-          }
-        }
-      },
-      "DocumentDetailUserView": {
-        "required": [
-          "document",
-          "permissions"
-        ],
-        "type": "object",
-        "properties": {
-          "document": {
-            "$ref": "#/components/schemas/DocumentDetailDTO"
           },
           "permissions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PermissionDTO"
-            }
-          }
-        }
-      },
-      "DocumentDTO": {
-        "required": [
-          "id",
-          "ownerId",
-          "communityId",
-          "slug",
-          "currentVersionId",
-          "currentVersionNumber"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "ownerId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "communityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "currentVersionId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "currentVersionNumber": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
+            "$ref": "#/components/schemas/DocumentPermissionsDTO"
           }
         }
       },
       "DocumentListItemDTO": {
         "required": [
           "id",
-          "ownerId",
-          "communityId",
           "slug",
           "title",
           "version",
           "createdAt",
           "updatedAt",
           "owner",
-          "updatedBy"
+          "updatedBy",
+          "openProposalsCount"
         ],
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "ownerId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "communityId": {
             "type": "string",
             "format": "uuid"
           },
@@ -3901,76 +4008,41 @@
             "format": "date-time"
           },
           "owner": {
-            "$ref": "#/components/schemas/UserDTO"
+            "$ref": "#/components/schemas/UserRefDTO"
           },
           "updatedBy": {
-            "$ref": "#/components/schemas/UserDTO"
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "openProposalsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
-      "InvitationDetailDTO": {
+      "DocumentPermissionsDTO": {
         "required": [
-          "id",
-          "community",
-          "role",
-          "expiresAt",
-          "maxUses",
-          "usedCount",
-          "createdAt",
-          "createdBy"
+          "canPropose",
+          "canDelete"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+          "canPropose": {
+            "type": "boolean"
           },
-          "community": {
-            "$ref": "#/components/schemas/CommunityDTO"
-          },
-          "role": {
-            "$ref": "#/components/schemas/RoleDTO"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "maxUses": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "usedCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "createdBy": {
-            "$ref": "#/components/schemas/UserDTO"
+          "canDelete": {
+            "type": "boolean"
           }
         }
       },
-      "InvitationDTO": {
+      "DocumentRefDTO": {
         "required": [
           "id",
           "communityId",
-          "roleId",
-          "expiresAt",
-          "maxUses",
-          "usedCount",
-          "createdAt",
-          "createdBy"
+          "slug"
         ],
         "type": "object",
         "properties": {
@@ -3982,12 +4054,42 @@
             "type": "string",
             "format": "uuid"
           },
-          "roleId": {
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "InvitationListItemDTO": {
+        "required": [
+          "id",
+          "role",
+          "createdBy",
+          "createdAt",
+          "expiresAt",
+          "maxUses",
+          "usedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
             "type": "string",
             "format": "uuid"
           },
-          "expiresAt": {
+          "role": {
+            "$ref": "#/components/schemas/RoleRefDTO"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "createdAt": {
             "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date-time"
           },
           "maxUses": {
@@ -4006,14 +4108,49 @@
               "string"
             ],
             "format": "int32"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "createdBy": {
+          }
+        }
+      },
+      "InvitationPreviewDTO": {
+        "required": [
+          "communityId",
+          "communityName",
+          "roleName",
+          "expiresAt",
+          "alreadyMember"
+        ],
+        "type": "object",
+        "properties": {
+          "communityId": {
             "type": "string",
             "format": "uuid"
+          },
+          "communityName": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "alreadyMember": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InvitationTokenResponse": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
           }
         }
       },
@@ -4032,7 +4169,36 @@
           }
         }
       },
-      "MembershipDTO": {
+      "MemberListItemDTO": {
+        "required": [
+          "memberId",
+          "user",
+          "role",
+          "isOwner",
+          "joinedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleRefDTO"
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MyMembershipDTO": {
         "required": [
           "memberId",
           "joinedAt",
@@ -4054,88 +4220,19 @@
             "type": "boolean"
           },
           "role": {
-            "$ref": "#/components/schemas/RoleDTO"
+            "$ref": "#/components/schemas/RoleRefDTO"
           },
           "permissions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PermissionDTO"
+              "type": "string"
             }
           }
         }
       },
-      "MemberWithRolesDTO": {
+      "MyProposalListItemDTO": {
         "required": [
           "id",
-          "userId",
-          "communityId",
-          "createdAt",
-          "role"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "communityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "role": {
-            "$ref": "#/components/schemas/RoleDTO"
-          }
-        }
-      },
-      "MyCommunityDetailDTO": {
-        "required": [
-          "communityId",
-          "name",
-          "owner",
-          "createdAt",
-          "membersCount",
-          "myMembership"
-        ],
-        "type": "object",
-        "properties": {
-          "communityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "owner": {
-            "$ref": "#/components/schemas/UserDTO"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "membersCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "myMembership": {
-            "$ref": "#/components/schemas/MembershipDTO"
-          }
-        }
-      },
-      "MyProposalDetailListItemDTO": {
-        "required": [
-          "proposalId",
           "title",
           "description",
           "status",
@@ -4144,11 +4241,12 @@
           "createdAt",
           "expiresAt",
           "closedAt",
-          "tally"
+          "tally",
+          "resultingVersion"
         ],
         "type": "object",
         "properties": {
-          "proposalId": {
+          "id": {
             "type": "string",
             "format": "uuid"
           },
@@ -4165,10 +4263,10 @@
             "$ref": "#/components/schemas/ProposalStatus"
           },
           "document": {
-            "$ref": "#/components/schemas/DocumentDTO"
+            "$ref": "#/components/schemas/DocumentRefDTO"
           },
           "community": {
-            "$ref": "#/components/schemas/CommunityDTO"
+            "$ref": "#/components/schemas/CommunityRefDTO"
           },
           "createdAt": {
             "type": "string",
@@ -4187,6 +4285,16 @@
           },
           "tally": {
             "$ref": "#/components/schemas/VoteTallyDTO"
+          },
+          "resultingVersion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VersionRefDTO"
+              }
+            ]
           }
         }
       },
@@ -4203,13 +4311,13 @@
           }
         }
       },
-      "PagedResultOfCommunityDTO": {
+      "PagedResultOfCommunityListItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CommunityDTO"
+              "$ref": "#/components/schemas/CommunityListItemDTO"
             }
           },
           "pageNumber": {
@@ -4246,13 +4354,13 @@
           }
         }
       },
-      "PagedResultOfCommunitySearchListItem": {
+      "PagedResultOfCommunitySearchItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CommunitySearchListItem"
+              "$ref": "#/components/schemas/CommunitySearchItemDTO"
             }
           },
           "pageNumber": {
@@ -4332,13 +4440,13 @@
           }
         }
       },
-      "PagedResultOfInvitationDTO": {
+      "PagedResultOfInvitationListItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InvitationDTO"
+              "$ref": "#/components/schemas/InvitationListItemDTO"
             }
           },
           "pageNumber": {
@@ -4375,13 +4483,13 @@
           }
         }
       },
-      "PagedResultOfMemberWithRolesDTO": {
+      "PagedResultOfMemberListItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MemberWithRolesDTO"
+              "$ref": "#/components/schemas/MemberListItemDTO"
             }
           },
           "pageNumber": {
@@ -4418,13 +4526,13 @@
           }
         }
       },
-      "PagedResultOfMyProposalDetailListItemDTO": {
+      "PagedResultOfMyProposalListItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MyProposalDetailListItemDTO"
+              "$ref": "#/components/schemas/MyProposalListItemDTO"
             }
           },
           "pageNumber": {
@@ -4461,13 +4569,56 @@
           }
         }
       },
-      "PagedResultOfPermissionDTO": {
+      "PagedResultOfPendingVoteListItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PermissionDTO"
+              "$ref": "#/components/schemas/PendingVoteListItemDTO"
+            }
+          },
+          "pageNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PagedResultOfPermissionListItemDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionListItemDTO"
             }
           },
           "pageNumber": {
@@ -4547,13 +4698,13 @@
           }
         }
       },
-      "PagedResultOfRoleWithPermissionsDTO": {
+      "PagedResultOfRoleListItemDTO": {
         "type": "object",
         "properties": {
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RoleWithPermissionsDTO"
+              "$ref": "#/components/schemas/RoleListItemDTO"
             }
           },
           "pageNumber": {
@@ -4590,50 +4741,60 @@
           }
         }
       },
-      "PagedResultOfWaitingVoteDetailListItemDTO": {
+      "PendingVoteListItemDTO": {
+        "required": [
+          "proposalId",
+          "title",
+          "description",
+          "author",
+          "document",
+          "community",
+          "createdAt",
+          "expiresAt",
+          "isBaseOutdated",
+          "tally"
+        ],
         "type": "object",
         "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WaitingVoteDetailListItemDTO"
-            }
+          "proposalId": {
+            "type": "string",
+            "format": "uuid"
           },
-          "pageNumber": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
+          "title": {
+            "type": "string"
           },
-          "pageSize": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "description": {
             "type": [
-              "integer",
+              "null",
               "string"
-            ],
-            "format": "int32"
+            ]
           },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
+          "author": {
+            "$ref": "#/components/schemas/UserRefDTO"
           },
-          "totalPages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
+          "document": {
+            "$ref": "#/components/schemas/DocumentRefDTO"
+          },
+          "community": {
+            "$ref": "#/components/schemas/CommunityRefDTO"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isBaseOutdated": {
+            "type": "boolean"
+          },
+          "tally": {
+            "$ref": "#/components/schemas/VoteTallyDTO"
           }
         }
       },
-      "PermissionDTO": {
+      "PermissionListItemDTO": {
         "required": [
           "id",
           "name"
@@ -4687,73 +4848,12 @@
           }
         }
       },
-      "ProposalDetailDTO": {
-        "required": [
-          "proposalId",
-          "title",
-          "content",
-          "description",
-          "closedAt",
-          "status",
-          "author",
-          "createdAt",
-          "expiresAt",
-          "baseVersionId",
-          "tally"
-        ],
-        "type": "object",
-        "properties": {
-          "proposalId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          },
-          "description": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "closedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ProposalStatus"
-          },
-          "author": {
-            "$ref": "#/components/schemas/UserDTO"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "baseVersionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "tally": {
-            "$ref": "#/components/schemas/VoteTallyDTO"
-          }
-        }
-      },
-      "ProposalDTO": {
+      "ProposalBaseVersionDTO": {
         "required": [
           "id",
-          "description",
-          "closedAt"
+          "version",
+          "title",
+          "content"
         ],
         "type": "object",
         "properties": {
@@ -4761,11 +4861,101 @@
             "type": "string",
             "format": "uuid"
           },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "ProposalDetailDTO": {
+        "required": [
+          "id",
+          "status",
+          "title",
+          "description",
+          "author",
+          "document",
+          "baseVersion",
+          "currentVersionNumber",
+          "isBaseOutdated",
+          "content",
+          "resultingVersion",
+          "createdAt",
+          "expiresAt",
+          "closedAt",
+          "tally",
+          "votes",
+          "myVote",
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "title": {
+            "type": "string"
+          },
           "description": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentRefDTO"
+          },
+          "baseVersion": {
+            "$ref": "#/components/schemas/ProposalBaseVersionDTO"
+          },
+          "currentVersionNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isBaseOutdated": {
+            "type": "boolean"
+          },
+          "content": {
+            "type": "string"
+          },
+          "resultingVersion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VersionRefDTO"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "closedAt": {
             "type": [
@@ -4773,26 +4963,49 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "tally": {
+            "$ref": "#/components/schemas/VoteTallyDTO"
+          },
+          "votes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProposalVoteDTO"
+            }
+          },
+          "myVote": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VoteDecision"
+              }
+            ]
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/ProposalPermissionsDTO"
           }
         }
       },
       "ProposalListItemDTO": {
         "required": [
-          "proposalId",
+          "id",
           "title",
           "description",
-          "closedAt",
           "status",
           "author",
           "createdAt",
           "expiresAt",
-          "baseVersionId",
+          "closedAt",
+          "baseVersion",
+          "isBaseOutdated",
           "tally",
           "myVote"
         ],
         "type": "object",
         "properties": {
-          "proposalId": {
+          "id": {
             "type": "string",
             "format": "uuid"
           },
@@ -4805,18 +5018,11 @@
               "string"
             ]
           },
-          "closedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
           "status": {
             "$ref": "#/components/schemas/ProposalStatus"
           },
           "author": {
-            "$ref": "#/components/schemas/UserDTO"
+            "$ref": "#/components/schemas/UserRefDTO"
           },
           "createdAt": {
             "type": "string",
@@ -4826,20 +5032,113 @@
             "type": "string",
             "format": "date-time"
           },
-          "baseVersionId": {
-            "type": "string",
-            "format": "uuid"
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "baseVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isBaseOutdated": {
+            "type": "boolean"
           },
           "tally": {
             "$ref": "#/components/schemas/VoteTallyDTO"
           },
           "myVote": {
-            "$ref": "#/components/schemas/VoteDecision"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VoteDecision"
+              }
+            ]
+          }
+        }
+      },
+      "ProposalPermissionsDTO": {
+        "required": [
+          "canVote",
+          "canWithdraw",
+          "canRemoveVoters"
+        ],
+        "type": "object",
+        "properties": {
+          "canVote": {
+            "type": "boolean"
+          },
+          "canWithdraw": {
+            "type": "boolean"
+          },
+          "canRemoveVoters": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProposalRefDTO": {
+        "required": [
+          "id",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
       "ProposalStatus": {
         "type": "integer"
+      },
+      "ProposalVoteDTO": {
+        "required": [
+          "user",
+          "decision",
+          "comment",
+          "decidedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserRefDTO"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/VoteDecision"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
       },
       "RefreshTokenCommand": {
         "required": [
@@ -4882,32 +5181,11 @@
           }
         }
       },
-      "RoleDTO": {
+      "RoleListItemDTO": {
         "required": [
           "id",
-          "communityId",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "communityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "RoleWithPermissionsDTO": {
-        "required": [
-          "id",
-          "communityId",
           "name",
+          "isSystem",
           "permissions"
         ],
         "type": "object",
@@ -4916,18 +5194,33 @@
             "type": "string",
             "format": "uuid"
           },
-          "communityId": {
+          "name": {
+            "type": "string"
+          },
+          "isSystem": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RoleRefDTO": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
             "type": "string",
             "format": "uuid"
           },
           "name": {
             "type": "string"
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PermissionDTO"
-            }
           }
         }
       },
@@ -4984,7 +5277,7 @@
           }
         }
       },
-      "UserDTO": {
+      "UserProfileDTO": {
         "required": [
           "id",
           "username",
@@ -5005,7 +5298,23 @@
           }
         }
       },
-      "VersionDocumentCheckpointDetailDTO": {
+      "UserRefDTO": {
+        "required": [
+          "id",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "VersionDetailDTO": {
         "required": [
           "id",
           "version",
@@ -5014,6 +5323,7 @@
           "createdAt",
           "author",
           "proposal",
+          "previousVersion",
           "isCurrent"
         ],
         "type": "object",
@@ -5041,7 +5351,7 @@
             "format": "date-time"
           },
           "author": {
-            "$ref": "#/components/schemas/UserDTO"
+            "$ref": "#/components/schemas/UserRefDTO"
           },
           "proposal": {
             "oneOf": [
@@ -5049,16 +5359,25 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/ProposalDTO"
+                "$ref": "#/components/schemas/ProposalRefDTO"
               }
             ]
+          },
+          "previousVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "isCurrent": {
             "type": "boolean"
           }
         }
       },
-      "VersionDocumentCheckpointDTO": {
+      "VersionListItemDTO": {
         "required": [
           "id",
           "version",
@@ -5090,7 +5409,7 @@
             "format": "date-time"
           },
           "author": {
-            "$ref": "#/components/schemas/UserDTO"
+            "$ref": "#/components/schemas/UserRefDTO"
           },
           "proposal": {
             "oneOf": [
@@ -5098,7 +5417,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/ProposalDTO"
+                "$ref": "#/components/schemas/ProposalRefDTO"
               }
             ]
           },
@@ -5107,14 +5426,10 @@
           }
         }
       },
-      "VersionDocumentDetailDTO": {
+      "VersionRefDTO": {
         "required": [
           "id",
-          "version",
-          "title",
-          "content",
-          "createdAt",
-          "author"
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -5129,23 +5444,10 @@
               "string"
             ],
             "format": "int32"
-          },
-          "title": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "author": {
-            "$ref": "#/components/schemas/UserDTO"
           }
         }
       },
-      "VersionDocumentTimelineDTO": {
+      "VersionTimelineDTO": {
         "required": [
           "currentVersionId",
           "items"
@@ -5159,7 +5461,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/VersionDocumentCheckpointDTO"
+              "$ref": "#/components/schemas/VersionListItemDTO"
             }
           }
         }
@@ -5198,60 +5500,6 @@
               "string"
             ],
             "format": "int32"
-          }
-        }
-      },
-      "WaitingVoteDetailListItemDTO": {
-        "required": [
-          "voteId",
-          "proposalId",
-          "title",
-          "description",
-          "author",
-          "document",
-          "community",
-          "createdAt",
-          "expiresAt",
-          "tally"
-        ],
-        "type": "object",
-        "properties": {
-          "voteId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "proposalId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "author": {
-            "$ref": "#/components/schemas/UserDTO"
-          },
-          "document": {
-            "$ref": "#/components/schemas/DocumentDTO"
-          },
-          "community": {
-            "$ref": "#/components/schemas/CommunityDTO"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "tally": {
-            "$ref": "#/components/schemas/VoteTallyDTO"
           }
         }
       }

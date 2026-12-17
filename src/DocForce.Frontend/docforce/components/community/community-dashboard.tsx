@@ -8,15 +8,15 @@ import {
   FileText,
   Link2,
   Plus,
+  Settings,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import type {
+  CommunityDetailDTO,
   DocumentListItemDTO,
-  InvitationDTO,
-  MemberWithRolesDTO,
-  MyCommunityDetailDTO,
+  InvitationListItemDTO,
+  MemberListItemDTO,
   PagedResult,
-  RoleDTO,
   UserDTO,
 } from "@/lib/api-types";
 import { hasPermission, toCount } from "@/lib/api-types";
@@ -131,8 +131,7 @@ function MoreError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function isInvitationActive(invitation: InvitationDTO): boolean {
-  if (invitation.revokedAt) return false;
+function isInvitationActive(invitation: InvitationListItemDTO): boolean {
   if (invitation.expiresAt && new Date(invitation.expiresAt).getTime() < Date.now()) {
     return false;
   }
@@ -149,18 +148,17 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
   const [detailStatus, setDetailStatus] = useState<
     "loading" | "ready" | "notfound" | "error"
   >("loading");
-  const [detail, setDetail] = useState<MyCommunityDetailDTO | null>(null);
+  const [detail, setDetail] = useState<CommunityDetailDTO | null>(null);
 
   const [documents, setDocuments] =
     useState<SectionState<DocumentListItemDTO>>(initialSection);
   const [members, setMembers] =
-    useState<SectionState<MemberWithRolesDTO>>(initialSection);
+    useState<SectionState<MemberListItemDTO>>(initialSection);
   const [invitations, setInvitations] =
-    useState<SectionState<InvitationDTO>>(initialSection);
-  const [rolesById, setRolesById] = useState<Record<string, string>>({});
+    useState<SectionState<InvitationListItemDTO>>(initialSection);
 
   const fetchDetail = useCallback(() => {
-    return fetchJson<MyCommunityDetailDTO>(
+    return fetchJson<CommunityDetailDTO>(
       `/api/communities/${encodeURIComponent(communityId)}`,
     );
   }, [communityId]);
@@ -175,7 +173,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
 
   const fetchMembersPage = useCallback(
     (page: number) =>
-      fetchJson<PagedResult<MemberWithRolesDTO>>(
+      fetchJson<PagedResult<MemberListItemDTO>>(
         `/api/communities/${encodeURIComponent(communityId)}/members?page=${page}&pageSize=${PAGE_SIZE}`,
       ),
     [communityId],
@@ -183,7 +181,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
 
   const fetchInvitationsPage = useCallback(
     (page: number) =>
-      fetchJson<PagedResult<InvitationDTO>>(
+      fetchJson<PagedResult<InvitationListItemDTO>>(
         `/api/communities/${encodeURIComponent(communityId)}/invitations?page=${page}&pageSize=${PAGE_SIZE}`,
       ),
     [communityId],
@@ -191,7 +189,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
 
   function applyDetail(result: {
     status: number;
-    data: MyCommunityDetailDTO | null;
+    data: CommunityDetailDTO | null;
   }) {
     if (result.status === 401) {
       setSessionExpired(true);
@@ -243,7 +241,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
   }
 
   function applyMembers(
-    result: { status: number; data: PagedResult<MemberWithRolesDTO> | null },
+    result: { status: number; data: PagedResult<MemberListItemDTO> | null },
     page: number,
     append: boolean,
   ) {
@@ -261,7 +259,8 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
           ? [
               ...prev.items,
               ...data.items.filter(
-                (item) => !prev.items.some((old) => old.id === item.id),
+                (item) =>
+                  !prev.items.some((old) => old.memberId === item.memberId),
               ),
             ]
           : data.items,
@@ -276,7 +275,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
   }
 
   function applyInvitations(
-    result: { status: number; data: PagedResult<InvitationDTO> | null },
+    result: { status: number; data: PagedResult<InvitationListItemDTO> | null },
     page: number,
     append: boolean,
   ) {
@@ -330,14 +329,6 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
       if (status === 401) setSessionExpired(true);
       else if (data) setMe(data);
     });
-    void fetchJson<PagedResult<RoleDTO>>(
-      `/api/communities/${encodeURIComponent(communityId)}/roles?page=1&pageSize=${PAGE_SIZE}`,
-    ).then(({ data }) => {
-      if (cancelled || !data) return;
-      const map: Record<string, string> = {};
-      for (const role of data.items) map[role.id] = role.name;
-      setRolesById(map);
-    });
 
     return () => {
       cancelled = true;
@@ -370,7 +361,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
   }
 
   function retryMembers() {
-    setMembers({ ...initialSection<MemberWithRolesDTO>(), status: "loading" });
+    setMembers({ ...initialSection<MemberListItemDTO>(), status: "loading" });
     void fetchMembersPage(1).then((r) => applyMembers(r, 1, false));
   }
 
@@ -381,7 +372,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
   }
 
   function retryInvitations() {
-    setInvitations({ ...initialSection<InvitationDTO>(), status: "loading" });
+    setInvitations({ ...initialSection<InvitationListItemDTO>(), status: "loading" });
     void fetchInvitationsPage(1).then((r) => applyInvitations(r, 1, false));
   }
 
@@ -396,6 +387,10 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
   const canCreateDocument = hasPermission(
     detail?.myMembership.permissions,
     "documentcreate",
+  );
+  const canManageMembers = hasPermission(
+    detail?.myMembership.permissions,
+    "membermanage",
   );
   const activeInvitations = invitations.items.filter(isInvitationActive);
   const newDocumentHref = `/c/${communityId}/new`;
@@ -447,13 +442,22 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
 
             {detail && (
               <div>
-                <p className="muted">
-                  <Link href="/home" style={{ color: "var(--muted)" }}>
-                    Главная
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="muted">
+                    <Link href="/home" style={{ color: "var(--muted)" }}>
+                      Главная
+                    </Link>
+                    {" / "}
+                    <span className="mono">{detail.id.slice(0, 8)}…</span>
+                  </p>
+                  <Link
+                    href={`/c/${communityId}/settings`}
+                    className="btn btn-secondary"
+                  >
+                    <Settings size={16} aria-hidden />
+                    Настройки
                   </Link>
-                  {" / "}
-                  <span className="mono">{detail.communityId.slice(0, 8)}…</span>
-                </p>
+                </div>
                 <h1 className="mt-2 break-words text-[24px] font-semibold leading-[30px]">
                   {detail.name}
                 </h1>
@@ -520,7 +524,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
               {documents.items.length > 0 && (
                 <div className="mt-4" style={{ borderTop: "1px solid var(--border)" }}>
                   {documents.items.map((doc) => {
-                    const isMine = !!me && doc.ownerId === me.id;
+                    const isMine = !!me && doc.owner.id === me.id;
                     return (
                       <article
                         key={doc.id}
@@ -578,12 +582,19 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
 
             {/* Members */}
             <section id="members" className="mt-12 scroll-mt-16" aria-labelledby="members-title">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 id="members-title" className="text-[18px] font-semibold leading-[24px]">
-                  Участники
-                </h2>
-                {members.status === "ready" && (
-                  <span className="badge role-contributor">{members.totalCount}</span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 id="members-title" className="text-[18px] font-semibold leading-[24px]">
+                    Участники
+                  </h2>
+                  {members.status === "ready" && (
+                    <span className="badge role-contributor">{members.totalCount}</span>
+                  )}
+                </div>
+                {canManageMembers && (
+                  <Link href={`/c/${communityId}/members`} className="btn btn-secondary">
+                    Управление участниками
+                  </Link>
                 )}
               </div>
               <p className="muted mt-1">Активные участники сообщества и их роли.</p>
@@ -602,13 +613,15 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
               {members.items.length > 0 && (
                 <div className="mt-4" style={{ borderTop: "1px solid var(--border)" }}>
                   {members.items.map((member) => {
-                    const isSelf = !!me && member.userId === me.id;
-                    const isOwner = detail?.owner.id
-                      ? member.userId === detail.owner.id
-                      : false;
+                    const isSelf = !!me && member.user.id === me.id;
+                    const isOwner =
+                      member.isOwner ||
+                      (detail?.owner.id
+                        ? member.user.id === detail.owner.id
+                        : false);
                     return (
                       <article
-                        key={member.id}
+                        key={member.memberId}
                         className="flex flex-wrap items-center justify-between gap-3 py-3"
                         style={{ borderBottom: "1px solid var(--border)" }}
                       >
@@ -623,12 +636,15 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
                             }}
                             aria-hidden
                           >
-                            {member.userId.charAt(0)}
+                            {member.user.username.charAt(0)}
                           </span>
                           <div className="min-w-0">
                             <p className="flex flex-wrap items-center gap-2">
-                              <span className="mono truncate" title={member.userId}>
-                                {member.userId.slice(0, 13)}…
+                              <span
+                                className="truncate font-medium"
+                                title={member.user.username}
+                              >
+                                {member.user.username}
                               </span>
                               {isSelf && (
                                 <span className="badge role-contributor">Вы</span>
@@ -642,8 +658,8 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
                             </p>
                             <p className="muted mt-1">
                               в сообществе с{" "}
-                              <time dateTime={member.createdAt}>
-                                {formatDate(member.createdAt)}
+                              <time dateTime={member.joinedAt}>
+                                {formatDate(member.joinedAt)}
                               </time>
                             </p>
                           </div>
@@ -671,14 +687,21 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
 
             {/* Invitations */}
             <section id="invitations" className="mt-12 scroll-mt-16" aria-labelledby="invitations-title">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 id="invitations-title" className="text-[18px] font-semibold leading-[24px]">
-                  Приглашения
-                </h2>
-                {invitations.status === "ready" && (
-                  <span className="badge role-contributor">
-                    {activeInvitations.length}
-                  </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 id="invitations-title" className="text-[18px] font-semibold leading-[24px]">
+                    Приглашения
+                  </h2>
+                  {invitations.status === "ready" && (
+                    <span className="badge role-contributor">
+                      {activeInvitations.length}
+                    </span>
+                  )}
+                </div>
+                {canManageMembers && (
+                  <Link href={`/c/${communityId}/invitations`} className="btn btn-secondary">
+                    Управление приглашениями
+                  </Link>
                 )}
               </div>
               <p className="muted mt-1">
@@ -714,7 +737,7 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
               {activeInvitations.length > 0 && (
                 <div className="mt-4" style={{ borderTop: "1px solid var(--border)" }}>
                   {activeInvitations.map((invitation) => {
-                    const roleName = rolesById[invitation.roleId];
+                    const roleName = invitation.role.name;
                     const soon =
                       invitation.expiresAt && isExpiringSoon(invitation.expiresAt);
                     return (
@@ -730,8 +753,8 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
                                 {roleName}
                               </span>
                             ) : (
-                              <span className="mono" title={invitation.roleId}>
-                                {invitation.roleId.slice(0, 13)}…
+                              <span className="mono" title={invitation.role.id}>
+                                {invitation.role.id.slice(0, 13)}…
                               </span>
                             )}
                             <span className="text-[13px] leading-[18px]" style={{ color: "var(--muted)" }}>
@@ -743,8 +766,8 @@ export function CommunityDashboard({ communityId }: { communityId: string }) {
                           </p>
                           <p className="muted mt-1">
                             создал{" "}
-                            <span className="mono" title={invitation.createdBy}>
-                              {invitation.createdBy.slice(0, 13)}…
+                            <span title={invitation.createdBy.username}>
+                              {invitation.createdBy.username}
                             </span>
                             {" · "}
                             <time dateTime={invitation.createdAt}>

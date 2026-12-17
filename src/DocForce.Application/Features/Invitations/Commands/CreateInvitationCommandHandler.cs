@@ -1,5 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Invitation;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Domain.Common;
@@ -57,6 +57,6 @@ public class CreateInvitationCommandHandler : IRequestHandler<CreateInvitationCo
 
         var token = _invitationLinkService.CreateToken(invitation.Id);
 
-        return new InvitationTokenResponse(token); // TODO: нужно вместо токена сразу возвращать ссылку
+        return new InvitationTokenResponse(token);
     }
 }

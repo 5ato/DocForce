@@ -13,7 +13,7 @@ import { PasswordInput } from "./password-input";
 
 const FIELD_IDS = { username: "username", password: "password" } as const;
 
-export function LoginForm() {
+export function LoginForm({ returnTo = "/home" }: { returnTo?: string }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -55,7 +55,7 @@ export function LoginForm() {
     });
 
     if (result.ok) {
-      router.push("/home");
+      router.push(returnTo);
       router.refresh();
       return;
     }
@@ -182,7 +182,15 @@ export function LoginForm() {
 
       <p className="mt-6 text-center text-[13px] leading-[18px]">
         <span style={{ color: "var(--muted)" }}>Нет аккаунта? </span>
-        <Link href="/register">Зарегистрироваться</Link>
+        <Link
+          href={
+            returnTo !== "/home"
+              ? `/register?returnTo=${encodeURIComponent(returnTo)}`
+              : "/register"
+          }
+        >
+          Зарегистрироваться
+        </Link>
       </p>
     </form>
   );

@@ -1,7 +1,8 @@
 ﻿using DocForce.API.Attributes;
+using DocForce.API.Authorization;
 using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.DTOs;
 using DocForce.Application.Features.Proposals.Commands;
 using DocForce.Application.Features.Proposals.Queries;
 using DocForce.Domain.Permissions;
@@ -17,7 +18,7 @@ public class ProposalController(ISender sender) : ControllerBase
     private readonly ISender _sender = sender;
 
     [HttpGet]
-    [Authorize("CommunityMemberOnly")]
+    [Authorize(AuthorizationPolicies.ProposalMember)]
     [Route("{proposalId:guid}")]
     [ProducesResponseType<ProposalDetailDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -25,13 +26,13 @@ public class ProposalController(ISender sender) : ControllerBase
         [FromRoute] Guid proposalId,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(new GetProposalQuery(proposalId), cancellationToken);
+        var result = await _sender.Send(new GetProposalQuery(User.GetUserId(), proposalId), cancellationToken);
 
         return result.ToActionResult();
     }
 
     [HttpPost]
-    [RequirePermission(Permission.ProposalVote)]
+    [RequirePermission(Permission.ProposalVote, ResourceScope.Proposal)]
     [Route("{proposalId:guid}/votes")]
     [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -49,7 +50,7 @@ public class ProposalController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize("ProposalAuthorOnly")]
+    [Authorize(AuthorizationPolicies.ProposalAuthor)]
     [Route("{proposalId:guid}/withdraw")]
     [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -65,7 +66,7 @@ public class ProposalController(ISender sender) : ControllerBase
     }
 
     [HttpDelete]
-    [Authorize("OwnerCommunityOnly")]
+    [Authorize(AuthorizationPolicies.ProposalOwner)]
     [Route("{proposalId:guid}/voters/{voterId:guid}")]
     [ProducesResponseType<NoContentResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

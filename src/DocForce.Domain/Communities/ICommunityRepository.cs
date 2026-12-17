@@ -13,6 +13,7 @@ public interface ICommunityRepository
 
     Task<bool> ExistsMemberForDocument(Guid userId, Guid documentId, CancellationToken cancellationToken = default);
     Task<bool> ExistsMember(Guid userId, Guid communityId, CancellationToken cancellationToken = default);
+    Task<bool> IsOwner(Guid communityId, Guid userId, CancellationToken cancellationToken = default);
     Task AddMemberAsync(Member member, CancellationToken cancellationToken = default);
 
     Task AddAsync(Community community, CancellationToken cancellationToken = default);

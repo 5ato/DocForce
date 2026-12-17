@@ -1,10 +1,10 @@
-﻿using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Invitation;
+﻿using DocForce.Application.DTOs;
 
 namespace DocForce.Application.Interfaces.Services;
 
 public interface IReadInvitationService
 {
-    Task<PagedResult<InvitationDTO>> GetInvitationsInCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default);
-    Task<InvitationDetailDTO?> GetDetailInvitation(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistInvitation(Guid id, CancellationToken cancellationToken = default);
+    Task<PagedResult<InvitationListItemDTO>> GetInvitationsInCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<InvitationPreviewDTO?> GetDetailInvitation(Guid id, Guid userId, CancellationToken cancellationToken = default);
 }

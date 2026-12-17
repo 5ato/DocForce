@@ -1,16 +1,12 @@
-﻿using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Community;
-using DocForce.Application.DTOs.Permission;
+﻿using DocForce.Application.DTOs;
 
 namespace DocForce.Application.Interfaces.Services;
 
 public interface IReadCommunityService
 {
-    Task<CommunityDTO?> GetById(Guid id, CancellationToken cancellationToken = default);
-    Task<MyCommunityDetailDTO?> GetMyDetailCommunityById(Guid id, Guid userId, CancellationToken cancellationToken = default);
-    Task<PagedResult<CommunityDTO>> GetAllByOwnerId(Guid ownerId, int page, int pageSize, CancellationToken cancellationToken = default);
-    Task<PagedResult<CommunitySearchListItem>> Search(string? name, int page, int pageSize, CancellationToken cancellationToken = default);
-    Task<PagedResult<MemberWithRolesDTO>> GetAllMembersWithRoleCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default);
-    Task<PagedResult<RoleWithPermissionsDTO>> GetAllRolesWithPermissions(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default);
-    Task<int> GetCountCommunityPerUser(Guid ownerId, CancellationToken cancellationToken = default);
+    Task<CommunityDetailDTO?> GetMyDetailCommunityById(Guid id, Guid userId, CancellationToken cancellationToken = default);
+    Task<PagedResult<CommunityListItemDTO>> GetAllByUserId(Guid userId, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<PagedResult<CommunitySearchItemDTO>> Search(string? name, Guid userId, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<PagedResult<MemberListItemDTO>> GetAllMembersWithRoleCommunity(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<PagedResult<RoleListItemDTO>> GetAllRolesWithPermissions(Guid communityId, int page, int pageSize, CancellationToken cancellationToken = default);
 }

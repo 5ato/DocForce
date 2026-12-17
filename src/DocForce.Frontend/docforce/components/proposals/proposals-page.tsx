@@ -2,19 +2,24 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, CircleDashed, Clock } from "lucide-react";
+import {
+  ArrowLeft,
+  CircleAlert,
+  CircleDashed,
+  Clock,
+  History,
+} from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import { StatusBadge } from "@/components/proposals/status-badge";
 import { VoteTally } from "@/components/proposals/vote-tally";
 import type {
-  DocumentBySlugDTO,
+  DocumentDetailDTO,
   PagedResult,
-  PermissionDTO,
+  PendingVoteListItem,
   ProposalListItemDTO,
   UserDTO,
-  WaitingVoteListItem,
 } from "@/lib/api-types";
-import { hasPermission, toCount } from "@/lib/api-types";
+import { toCount } from "@/lib/api-types";
 import { daysLeftText, formatDate, isExpiringSoon } from "@/lib/format-date";
 
 const PAGE_SIZE = 50;
@@ -68,7 +73,7 @@ export function ProposalsPage({
   const [docState, setDocState] = useState<"loading" | "ready" | "notfound" | "error">(
     "loading",
   );
-  const [permissions, setPermissions] = useState<PermissionDTO[]>([]);
+  const [canPropose, setCanPropose] = useState(false);
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
   const [proposals, setProposals] = useState<ProposalsState>(initialProposals);
 
@@ -108,7 +113,7 @@ export function ProposalsPage({
             ...prev.items,
             ...data.items.filter(
               (item) =>
-                !prev.items.some((old) => old.proposalId === item.proposalId),
+                !prev.items.some((old) => old.id === item.id),
             ),
           ]
         : data.items,
@@ -130,7 +135,7 @@ export function ProposalsPage({
       else if (data) setMe(data);
     });
 
-    void fetchJson<PagedResult<WaitingVoteListItem>>(
+    void fetchJson<PagedResult<PendingVoteListItem>>(
       `/api/users/me/pending-votes?communityId=${encodeURIComponent(communityId)}&page=1&pageSize=100`,
     ).then(({ status, data }) => {
       if (cancelled) return;
@@ -157,13 +162,13 @@ export function ProposalsPage({
           setDocState("error");
           return;
         }
-        const data = (await response.json()) as DocumentBySlugDTO;
+        const data = (await response.json()) as DocumentDetailDTO;
         if (cancelled) return;
-        setDocId(data.document.id);
-        setDocTitle(data.document.currentVersion.title);
-        setPermissions(data.permissions ?? []);
+        setDocId(data.id);
+        setDocTitle(data.currentVersion.title);
+        setCanPropose(!!data.permissions?.canPropose);
         setDocState("ready");
-        void fetchProposalsPage(data.document.id, 1).then((result) => {
+        void fetchProposalsPage(data.id, 1).then((result) => {
           if (!cancelled) applyProposals(result, 1, false);
         });
       })
@@ -193,8 +198,6 @@ export function ProposalsPage({
       applyProposals(result, nextPage, true),
     );
   }
-
-  const canPropose = hasPermission(permissions, "proposalcreate");
 
   return (
     <div
@@ -341,12 +344,12 @@ export function ProposalsPage({
               {proposals.items.length > 0 && (
                 <div className="space-y-4">
                   {proposals.items.map((proposal) => {
-                    const awaitingMine = pendingIds.has(proposal.proposalId);
+                    const awaitingMine = pendingIds.has(proposal.id);
                     const soon = isExpiringSoon(proposal.expiresAt);
                     return (
                       <Link
-                        key={proposal.proposalId}
-                        href={`/proposals/${proposal.proposalId}`}
+                        key={proposal.id}
+                        href={`/proposals/${proposal.id}`}
                         className="card"
                         aria-label={`Предложение: ${proposal.title}`}
                       >
@@ -355,6 +358,12 @@ export function ProposalsPage({
                             {proposal.title}
                           </h2>
                           <div className="flex shrink-0 flex-wrap items-center gap-2">
+                            {proposal.isBaseOutdated && (
+                              <span className="badge status-outdated">
+                                <History size={14} aria-hidden />
+                                Основание устарело
+                              </span>
+                            )}
                             {awaitingMine && (
                               <span className="badge vote-pending">
                                 <CircleDashed size={14} aria-hidden />
@@ -372,7 +381,11 @@ export function ProposalsPage({
                         )}
 
                         <p className="muted mt-2">
-                          {proposal.author.username} · создан{" "}
+                          {proposal.author.username} · основано на{" "}
+                          <span className="mono">
+                            v{toCount(proposal.baseVersion)}
+                          </span>{" "}
+                          · создан{" "}
                           <time dateTime={proposal.createdAt}>
                             {formatDate(proposal.createdAt)}
                           </time>

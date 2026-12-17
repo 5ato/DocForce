@@ -1,6 +1,6 @@
 ﻿using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Invitation;
+using DocForce.Application.DTOs;
 using DocForce.Application.Features.Invitations.Commands;
 using DocForce.Application.Features.Invitations.Queries;
 using Microsoft.AspNetCore.Authorization;
@@ -17,14 +17,28 @@ public class InvitationController(ISender sender) : ControllerBase
     [HttpGet]
     [Authorize]
     [Route("{token}")]
-    [ProducesResponseType<InvitationDetailDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<InvitationPreviewDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetInvitation(
         [FromRoute] string token,
         CancellationToken cancellationToken = default)
     {
-        var result = await _sender.Send(new GetInvitationQuery(token), cancellationToken);
+        var result = await _sender.Send(new GetInvitationQuery(User.GetUserId(), token), cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpGet]
+    [Authorize]
+    [Route("{invitationId:guid}")]
+    [ProducesResponseType<InvitationTokenResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetInvitationToken(
+        [FromRoute] Guid invitationId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new GetInvitationTokenQuery(invitationId), cancellationToken);
 
         return result.ToActionResult();
     }

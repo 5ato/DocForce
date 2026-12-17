@@ -17,7 +17,7 @@ const FIELD_IDS = {
   confirmPassword: "reg-confirm-password",
 } as const;
 
-export function RegisterForm() {
+export function RegisterForm({ returnTo = "/home" }: { returnTo?: string }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -70,7 +70,7 @@ export function RegisterForm() {
     });
 
     if (result.ok) {
-      router.push("/home");
+      router.push(returnTo);
       router.refresh();
       return;
     }
@@ -235,7 +235,15 @@ export function RegisterForm() {
 
       <p className="mt-6 text-center text-[13px] leading-[18px]">
         <span style={{ color: "var(--muted)" }}>Уже есть аккаунт? </span>
-        <Link href="/login">Войти</Link>
+        <Link
+          href={
+            returnTo !== "/home"
+              ? `/login?returnTo=${encodeURIComponent(returnTo)}`
+              : "/login"
+          }
+        >
+          Войти
+        </Link>
       </p>
     </form>
   );

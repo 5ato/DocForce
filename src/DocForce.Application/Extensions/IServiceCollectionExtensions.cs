@@ -24,6 +24,7 @@ public static class IServiceCollectionExtensions
     internal static void AddBehaviors(this IServiceCollection services)
     {
         services.AddPipelineBehavior(typeof(LoggingBehavior<,>));
+        services.AddPipelineBehavior(typeof(TracingBehavior<,>));
         services.AddPipelineBehavior(typeof(ValidationBehavior<,>));
         services.AddPipelineBehavior(typeof(TransactionBehavior<,>));
     }

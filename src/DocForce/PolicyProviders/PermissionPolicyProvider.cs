@@ -1,4 +1,5 @@
-﻿using DocForce.API.AuthorizationHandlers;
+﻿using DocForce.API.Authorization;
+using DocForce.API.AuthorizationHandlers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 
@@ -10,19 +11,34 @@ public class PermissionPolicyProvider : DefaultAuthorizationPolicyProvider
     {
     }
 
-    public const string Prefix = "permission";
+    public const string Prefix = "permission:";
 
     public override Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
-        if (policyName.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase))
+        if (!policyName.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase))
+            return base.GetPolicyAsync(policyName);
+
+        var payload = policyName[Prefix.Length..];
+        var separatorIndex = payload.IndexOf(':');
+
+        if (separatorIndex <= 0 || separatorIndex == payload.Length - 1)
+            return Task.FromResult<AuthorizationPolicy?>(null);
+
+        if (!Enum.TryParse<ResourceScope>(
+                payload[..separatorIndex],
+                ignoreCase: true,
+                out var scope))
         {
-            var permission = policyName[Prefix.Length..];
-            var policy = new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .AddRequirements(new HasPermissionRequirement(permission))
-                .Build();
-            return Task.FromResult<AuthorizationPolicy?>(policy);
+            return Task.FromResult<AuthorizationPolicy?>(null);
         }
-        return base.GetPolicyAsync(policyName);
+
+        var permissionName = payload[(separatorIndex + 1)..];
+
+        var policy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .AddRequirements(new HasPermissionRequirement(permissionName, scope))
+            .Build();
+
+        return Task.FromResult<AuthorizationPolicy?>(policy);
     }
 }

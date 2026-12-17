@@ -42,7 +42,16 @@ public class CommunityRepository : ICommunityRepository
     public async Task<bool> ExistsMember(Guid userId, Guid communityId, CancellationToken cancellationToken = default)
     {
         return await _context.Members
-            .AnyAsync(m => m.UserId == userId && m.CommunityId == communityId, cancellationToken);
+            .AnyAsync(m => m.UserId == userId
+                        && m.CommunityId == communityId
+                        && m.LeftAt == null, cancellationToken);
+    }
+
+    public async Task<bool> IsOwner(Guid communityId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Communities
+            .AsNoTracking()
+            .AnyAsync(c => c.Id == communityId && c.OwnerId == userId, cancellationToken);
     }
 
     public Task AddMemberAsync(Member member, CancellationToken cancellationToken = default)

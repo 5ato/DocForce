@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Community;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Share;
 
@@ -8,10 +7,11 @@ namespace DocForce.Application.Features.Community.Queries;
 
 public record class SearchCommunityQuery(
     string? Search,
+    Guid UserId,
     int Page = 1,
-    int PageSize = 20) : IRequest<PagedResult<CommunitySearchListItem>>;
+    int PageSize = 20) : IRequest<PagedResult<CommunitySearchItemDTO>>;
 
-public class SearchCommunityQueryHandler : IRequestHandler<SearchCommunityQuery, PagedResult<CommunitySearchListItem>>
+public class SearchCommunityQueryHandler : IRequestHandler<SearchCommunityQuery, PagedResult<CommunitySearchItemDTO>>
 {
     private readonly IReadCommunityService _readCommunityService;
 
@@ -20,7 +20,7 @@ public class SearchCommunityQueryHandler : IRequestHandler<SearchCommunityQuery,
         _readCommunityService = readCommunityService;
     }
 
-    public async ValueTask<PagedResult<CommunitySearchListItem>> Handle(
+    public async ValueTask<PagedResult<CommunitySearchItemDTO>> Handle(
         SearchCommunityQuery request, 
         CancellationToken cancellationToken = default)
     {
@@ -32,6 +32,6 @@ public class SearchCommunityQueryHandler : IRequestHandler<SearchCommunityQuery,
             _ => request.PageSize
         };
 
-        return await _readCommunityService.Search(request.Search, pageNumber, pageSize, cancellationToken);
+        return await _readCommunityService.Search(request.Search, request.UserId, pageNumber, pageSize, cancellationToken);
     }
 }

@@ -13,7 +13,6 @@ import {
 import { AppHeader } from "@/components/layout/app-header";
 import { NETWORK_ERROR_TEXT, type ProblemDetails } from "@/lib/auth-client";
 import type {
-  DocumentBySlugDTO,
   DocumentDetailDTO,
   MyProposalListItem,
   PagedResult,
@@ -138,8 +137,7 @@ export function ProposalEditPage({
         return;
       }
 
-      const bySlug = (await bySlugResponse.json()) as DocumentBySlugDTO;
-      const slugDoc = bySlug.document;
+      const slugDoc = (await bySlugResponse.json()) as DocumentDetailDTO;
 
       const byId = await fetchJsonOk<DocumentDetailDTO>(
         `/api/documents/${encodeURIComponent(slugDoc.id)}`,
@@ -296,9 +294,9 @@ export function ProposalEditPage({
       (await fetchJsonOk<DocumentDetailDTO>(
         `/api/documents/${encodeURIComponent(doc.id)}`,
       )) ??
-      (await fetchJsonOk<DocumentBySlugDTO>(
+      (await fetchJsonOk<DocumentDetailDTO>(
         `/api/communities/${encodeURIComponent(communityId)}/documents/by-slug/${encodeURIComponent(slug)}`,
-      ))?.document;
+      ));
     if (!fresh) return null;
     return {
       versionId: fresh.currentVersion.id,
@@ -376,22 +374,17 @@ export function ProposalEditPage({
       }
       const created = await findCreatedProposal();
       if (created && toCount(created.status) === 1) {
-        const fresh = await fetchJsonOk<DocumentDetailDTO>(
-          `/api/documents/${encodeURIComponent(doc.id)}`,
-        );
         setAcceptedVersion(
-          fresh
-            ? toCount(fresh.currentVersion.version)
-            : toCount(created.status) === 1
-              ? baseVersionNumber + 1
-              : baseVersionNumber,
+          created.resultingVersion
+            ? toCount(created.resultingVersion.version)
+            : baseVersionNumber + 1,
         );
         setPending(false);
         return;
       }
       setPending(false);
       if (created) {
-        router.push(`/proposals/${created.proposalId}`);
+        router.push(`/proposals/${created.id}`);
       } else {
         // WORKAROUND(BE-03): POST /proposals отвечает 204 без id — найти созданное
         // предложение для редиректа можно только поиском по «Моим предложениям».

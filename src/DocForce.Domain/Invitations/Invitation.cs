@@ -36,6 +36,9 @@ public class Invitation : BaseAuditableEntity
 
     public Result Use()
     {
+        if (ExpiresAt <= DateTime.UtcNow)
+            return Result.Failure(InvitationError.TokenGone());
+
         if (!IsValid)
             return Result.Failure(InvitationError.NotValid());
 

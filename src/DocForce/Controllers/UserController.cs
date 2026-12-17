@@ -1,8 +1,6 @@
 ﻿using DocForce.API.Extensions;
 using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Proposal;
-using DocForce.Application.DTOs.User;
+using DocForce.Application.DTOs;
 using DocForce.Application.Features.Proposals.Queries;
 using DocForce.Application.Features.User.Commands;
 using DocForce.Application.Features.User.Queries;
@@ -26,7 +24,7 @@ public class UserController : ControllerBase
     [HttpGet]
     [Route("me/")]
     [Authorize]
-    [ProducesResponseType<UserDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<UserProfileDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetMe(
@@ -61,7 +59,7 @@ public class UserController : ControllerBase
     [HttpGet]
     [Route("me/pending-votes")]
     [Authorize]
-    [ProducesResponseType<PagedResult<WaitingVoteDetailListItemDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<PagedResult<PendingVoteListItemDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetWaitingMyVote(
         [FromQuery] Guid? communityId = null,
         [FromQuery] int page = 1,
@@ -79,7 +77,7 @@ public class UserController : ControllerBase
     [HttpGet]
     [Route("me/proposals")]
     [Authorize]
-    [ProducesResponseType<PagedResult<MyProposalDetailListItemDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<PagedResult<MyProposalListItemDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMyProposals(
         [FromQuery] ProposalStatus? status = null,
         [FromQuery] Guid? communityId = null,

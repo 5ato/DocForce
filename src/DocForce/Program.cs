@@ -1,3 +1,4 @@
+using DocForce.API.Authorization;
 using DocForce.API.AuthorizationHandlers;
 using DocForce.API.Middlewares;
 using DocForce.API.PolicyProviders;
@@ -8,9 +9,13 @@ using DocForce.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Enrichers.Span;
@@ -21,6 +26,26 @@ var configuration = builder.Configuration;
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(configuration);
+
+
+#region OpenTelemetry DI
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource
+        .AddService("docforce-api"))
+    .WithTracing(tracing => tracing
+        .AddSource("DocForce.Application")
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter())
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddOtlpExporter());
+    
+
+
+#endregion
 
 
 #region openApi
@@ -72,20 +97,40 @@ builder.Services.AddAuthentication(options =>
     };
 });
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("CommunityMemberOnly", policy =>
-        policy.Requirements.Add(new CommunityMemberRequirement()))
-    .AddPolicy("OwnerCommunityOnly", policy =>
-        policy.Requirements.Add(new OwnerCommunityRequirement()))
-    .AddPolicy("ProposalAuthorOnly", policy =>
-        policy.Requirements.Add(new ProposalAuthorRequirement()));
+    .AddPolicy(AuthorizationPolicies.CommunityMember, policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new CommunityMemberRequirement(ResourceScope.Community)))
+    .AddPolicy(AuthorizationPolicies.DocumentMember, policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new CommunityMemberRequirement(ResourceScope.Document)))
+    .AddPolicy(AuthorizationPolicies.ProposalMember, policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new CommunityMemberRequirement(ResourceScope.Proposal)))
+    .AddPolicy(AuthorizationPolicies.CommunityOwner, policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new OwnerCommunityRequirement(ResourceScope.Community)))
+    .AddPolicy(AuthorizationPolicies.ProposalOwner, policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new OwnerCommunityRequirement(ResourceScope.Proposal)))
+    .AddPolicy(AuthorizationPolicies.ProposalAuthor, policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new ProposalAuthorRequirement()));
 
 #endregion
 
 #region authorization handlers
 
+builder.Services.AddScoped<ICommunityScopeResolver, CommunityScopeResolver>();
 builder.Services.AddScoped<IAuthorizationHandler, CommunityMemberHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, HasPermissionHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, OwnerCommunityHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, ProposalAuthorHandler>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 
@@ -134,6 +179,12 @@ builder.Services.AddHealthChecks()
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationContext>();
+    await db.Database.MigrateAsync();
+}
 
 app.UseHsts();
 app.UseMiddleware<LoggingMiddleware>();

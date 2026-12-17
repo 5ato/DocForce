@@ -1,4 +1,5 @@
 import https from "node:https";
+import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -17,7 +18,7 @@ import path from "node:path";
  */
 
 const API_BASE_URL =
-  process.env.DOCFORCE_API_URL ?? "https://localhost:7022";
+  process.env.DOCFORCE_API_URL ?? "http://localhost:8080";
 
 export const ACCESS_COOKIE = "df_access";
 export const REFRESH_COOKIE = "df_refresh";
@@ -86,14 +87,17 @@ export function backendRequest<T>(
   }
 
   return new Promise((resolve, reject) => {
-    const req = https.request(
+    const isHttps = url.protocol === "https:";
+    const client = isHttps ? https : http;
+
+    const req = client.request(
       {
         hostname: url.hostname,
-        port: url.port || 443,
+        port: url.port || (isHttps ? 443 : 80),
         path: `${url.pathname}${url.search}`,
         method,
         headers,
-        ca: loadCa(),
+        ca: isHttps ? loadCa() : undefined,
       },
       (res) => {
         const chunks: Buffer[] = [];

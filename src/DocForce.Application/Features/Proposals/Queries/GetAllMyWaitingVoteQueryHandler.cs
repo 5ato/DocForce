@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Proposal;
+using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Share;
 
@@ -10,9 +9,9 @@ public record GetAllMyWaitingVoteQuery(
     Guid UserId,
     Guid? CommunityId,
     int Page = 1,
-    int PageSize = 20) : IRequest<PagedResult<WaitingVoteDetailListItemDTO>>;
+    int PageSize = 20) : IRequest<PagedResult<PendingVoteListItemDTO>>;
 
-public class GetAllMyWaitingVoteQueryHandler : IRequestHandler<GetAllMyWaitingVoteQuery, PagedResult<WaitingVoteDetailListItemDTO>>
+public class GetAllMyWaitingVoteQueryHandler : IRequestHandler<GetAllMyWaitingVoteQuery, PagedResult<PendingVoteListItemDTO>>
 {
     private readonly IReadProposalService _readProposalRepository;
 
@@ -21,7 +20,7 @@ public class GetAllMyWaitingVoteQueryHandler : IRequestHandler<GetAllMyWaitingVo
         _readProposalRepository = readProposalRepository;
     }
 
-    public async ValueTask<PagedResult<WaitingVoteDetailListItemDTO>> Handle(GetAllMyWaitingVoteQuery request, CancellationToken cancellationToken = default)
+    public async ValueTask<PagedResult<PendingVoteListItemDTO>> Handle(GetAllMyWaitingVoteQuery request, CancellationToken cancellationToken = default)
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize switch

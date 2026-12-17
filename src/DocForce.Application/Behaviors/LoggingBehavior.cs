@@ -25,7 +25,7 @@ public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
         var sw = Stopwatch.StartNew();
         try
         {
-            var response = await next();
+            var response = await next(cancellationToken);
             sw.Stop();
             _log.LogInformation("Handled {RequestName} in {Elapsed}ms", requestName, sw.ElapsedMilliseconds);
             return response;

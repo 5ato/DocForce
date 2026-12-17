@@ -1,4 +1,5 @@
-﻿using DocForce.API.PolicyProviders;
+﻿using DocForce.API.Authorization;
+using DocForce.API.PolicyProviders;
 using Microsoft.AspNetCore.Authorization;
 
 namespace DocForce.API.Attributes;
@@ -8,9 +9,9 @@ public class RequirePermissionAttribute : AuthorizeAttribute
 {
     public string PermissionName { get; set; }
 
-    public RequirePermissionAttribute(string permissionName)
+    public RequirePermissionAttribute(string permissionName, ResourceScope scope)
     {
         PermissionName = permissionName;
-        Policy = PermissionPolicyProvider.Prefix + permissionName;
+        Policy = $"{PermissionPolicyProvider.Prefix}{scope}:{permissionName}";
     }
 }

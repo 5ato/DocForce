@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace DocForce.API.AuthorizationHandlers;
 
-public class ProposalAuthorRequirement : IAuthorizationRequirement;
+public sealed class ProposalAuthorRequirement : IAuthorizationRequirement;
 
 public class ProposalAuthorHandler : AuthorizationHandler<ProposalAuthorRequirement>
 {
@@ -17,19 +17,28 @@ public class ProposalAuthorHandler : AuthorizationHandler<ProposalAuthorRequirem
         _accessor = accessor;
     }
 
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, ProposalAuthorRequirement requirement)
+    protected override async Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        ProposalAuthorRequirement requirement)
     {
         var httpContext = _accessor.HttpContext;
-        if (httpContext == null) return;
+        if (httpContext == null)
+            return;
 
         var routeValues = httpContext.Request.RouteValues;
         if (!routeValues.TryGetValue("proposalId", out var rawProposalId) ||
             !Guid.TryParse(rawProposalId?.ToString(), out var proposalId))
+        {
             return;
+        }
 
-        var userId = httpContext.User.GetUserId();
+        var userId = context.User.GetUserId();
 
-        var isAuthor = await _proposalRepository.IsAuthor(proposalId, userId, httpContext.RequestAborted);
+        var isAuthor = await _proposalRepository.IsActiveAuthor(
+            proposalId,
+            userId,
+            httpContext.RequestAborted);
+
         if (isAuthor)
             context.Succeed(requirement);
     }

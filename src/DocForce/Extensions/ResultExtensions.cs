@@ -24,6 +24,7 @@ public static class ResultExtensions
             ErrorType.Validation => StatusCodes.Status422UnprocessableEntity,
             ErrorType.BadRequest => StatusCodes.Status400BadRequest,
             ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+            ErrorType.Gone => StatusCodes.Status410Gone,
             _ => StatusCodes.Status500InternalServerError,
         };
 

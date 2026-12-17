@@ -27,7 +27,7 @@ public class CommunityError : BaseError
     public static CommunityError AlreadyMember(Guid userId) => new(
         "Community.Members.Already",
         $"This member {userId} already in community",
-        ErrorType.BadRequest);
+        ErrorType.Conflict);
 
     public static CommunityError AlreadyRole(string name) => new(
         "Community.Roles.Already",

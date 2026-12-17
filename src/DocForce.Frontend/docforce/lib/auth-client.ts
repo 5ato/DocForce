@@ -64,3 +64,28 @@ export function fieldErrorsFromProblem(
 
 export const NETWORK_ERROR_TEXT =
   "Не удалось связаться с сервером. Проверьте, что API запущен, и попробуйте ещё раз.";
+
+/**
+ * Безопасный внутренний путь возврата после входа/регистрации:
+ * только относительные пути без `//`, без петель на auth-страницы.
+ */
+export function safeReturnTo(
+  value: string | string[] | null | undefined,
+): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (typeof raw !== "string") return "/home";
+  const trimmed = raw.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    trimmed.length > 512 ||
+    trimmed === "/login" ||
+    trimmed === "/register" ||
+    trimmed.startsWith("/login?") ||
+    trimmed.startsWith("/register?")
+  ) {
+    return "/home";
+  }
+  return trimmed;
+}

@@ -1,5 +1,4 @@
-﻿using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Permission;
+﻿using DocForce.Application.DTOs;
 using DocForce.Application.Interfaces.Services;
 using DocForce.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +9,7 @@ internal class EFReadPermissionService(ApplicationContext context) : IReadPermis
 {
     private readonly ApplicationContext _context = context;
 
-    public async Task<IList<PermissionDTO>> GetAllPermissionFromUserId(
+    public async Task<IList<PermissionListItemDTO>> GetAllPermissionFromUserId(
         Guid communityId, Guid userId, CancellationToken cancellationToken = default)
     {
         return await _context.Members
@@ -23,15 +22,15 @@ internal class EFReadPermissionService(ApplicationContext context) : IReadPermis
             .Join(_context.Permissions,
                 x => x.PermissionRole.PermissionId,
                 p => p.Id,
-                (x, p) => new PermissionDTO(p.Id, p.Name))
+                (x, p) => new PermissionListItemDTO(p.Id, p.Name))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<PagedResult<PermissionDTO>> GetPermissionsAsync(int page, int pageSize, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<PermissionListItemDTO>> GetPermissionsAsync(int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Permissions
             .AsNoTracking()
-            .Select(p => new PermissionDTO(p.Id, p.Name));
+            .Select(p => new PermissionListItemDTO(p.Id, p.Name));
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -40,7 +39,7 @@ internal class EFReadPermissionService(ApplicationContext context) : IReadPermis
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<PermissionDTO>()
+        return new PagedResult<PermissionListItemDTO>()
         {
             Items = items,
             TotalCount = totalCount,

@@ -38,6 +38,15 @@ public class DocumentRepository(ApplicationContext context) : IDocumentRepositor
         return await _context.Documents.FirstOrDefaultAsync(d => d.Id == id && d.DeletedAt == null, cancellationToken);
     }
 
+    public async Task<Guid?> GetCommunityIdByDocumentId(Guid documentId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Documents
+            .AsNoTracking()
+            .Where(d => d.Id == documentId && d.DeletedAt == null)
+            .Select(d => (Guid?)d.CommunityId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<VersionDocument?> GetVersionDocumntById(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.VersionDocuments.FirstOrDefaultAsync(vd => vd.Id == id, cancellationToken);

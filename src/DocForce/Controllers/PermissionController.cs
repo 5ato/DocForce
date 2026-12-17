@@ -1,6 +1,5 @@
 ﻿using DocForce.Application.Common.Dispatcher.Interfaces;
-using DocForce.Application.DTOs.Common;
-using DocForce.Application.DTOs.Permission;
+using DocForce.Application.DTOs;
 using DocForce.Application.Features.Permission.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +18,7 @@ public class PermissionController : ControllerBase
 
     [HttpGet]
     [Authorize]
-    [ProducesResponseType<PagedResult<PermissionDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<PagedResult<PermissionListItemDTO>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPermissions(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,

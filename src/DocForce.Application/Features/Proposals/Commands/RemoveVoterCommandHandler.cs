@@ -46,7 +46,7 @@ public class RemoveVoterCommandHandler : IRequestHandler<RemoveVoterCommand, Res
         if (proposal == null)
             return Result.Failure(new NotFoundError("Proposal.NotFound", "Proposal not founded"));
 
-        var document = await _documentRepository.GetDocumentById(proposal.Id, cancellationToken);
+        var document = await _documentRepository.GetDocumentById(proposal.DocumentId, cancellationToken);
         if (document == null)
             return Result.Failure(new NotFoundError("Document.NotFound", "Document not founded"));
 

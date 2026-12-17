@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { Inbox, LogOut, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { usePendingVotesCount } from "@/lib/use-pending-votes-count";
 
 export function AppHeader({
   username,
@@ -17,6 +18,8 @@ export function AppHeader({
 }) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const pendingVotes = usePendingVotesCount(Boolean(username));
+  const pendingCount = pendingVotes.data ?? 0;
 
   async function onLogout() {
     setLoggingOut(true);
@@ -79,6 +82,36 @@ export function AppHeader({
         )}
 
         <div className="flex items-center gap-2">
+          {pendingCount > 0 && (
+            <Link
+              href="/inbox"
+              className="btn btn-ghost relative"
+              style={{ minWidth: "44px", padding: "0 10px" }}
+              aria-label={`Ждут вашего голоса: ${pendingCount}`}
+              title={`Ждут вашего голоса: ${pendingCount}`}
+            >
+              <Inbox size={20} aria-hidden />
+              <span
+                aria-hidden
+                className="absolute inline-flex items-center justify-center"
+                style={{
+                  top: "2px",
+                  right: "2px",
+                  minWidth: "18px",
+                  height: "18px",
+                  padding: "0 5px",
+                  borderRadius: "999px",
+                  background: "var(--danger)",
+                  color: "#fff",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  lineHeight: 1,
+                }}
+              >
+                {pendingCount > 99 ? "99+" : pendingCount}
+              </span>
+            </Link>
+          )}
           <Link
             href="/profile"
             className="inline-flex items-center gap-2"

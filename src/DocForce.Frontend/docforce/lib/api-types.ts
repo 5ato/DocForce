@@ -1,22 +1,48 @@
+export type UserRefDTO = {
+  id: string;
+  username: string;
+};
+
 export type UserDTO = {
   id: string;
   username: string;
   createdAt: string;
 };
 
-export type CommunityDTO = {
+export type RoleRefDTO = {
   id: string;
   name: string;
-  ownerId: string;
 };
 
-export type DocumentDTO = {
+export type CommunityRefDTO = {
   id: string;
-  ownerId: string;
+  name: string;
+};
+
+export type DocumentRefDTO = {
+  id: string;
   communityId: string;
   slug: string;
-  currentVersionId: string | null;
-  currentVersionNumber: number | string;
+};
+
+export type VersionRefDTO = {
+  id: string;
+  version: number | string;
+};
+
+export type ProposalRefDTO = {
+  id: string;
+  title: string;
+  description: string | null;
+};
+
+export type CommunityListItemDTO = {
+  id: string;
+  name: string;
+  owner: UserRefDTO;
+  membersCount: number | string;
+  myRole: RoleRefDTO;
+  isOwner: boolean;
 };
 
 export type VoteTallyDTO = {
@@ -25,30 +51,31 @@ export type VoteTallyDTO = {
   rejected: number | string;
 };
 
-export type WaitingVoteListItem = {
-  voteId: string;
+export type PendingVoteListItem = {
   proposalId: string;
   title: string;
   description: string | null;
-  author: UserDTO;
-  document: DocumentDTO;
-  community: CommunityDTO;
+  author: UserRefDTO;
+  document: DocumentRefDTO;
+  community: CommunityRefDTO;
   createdAt: string;
   expiresAt: string;
+  isBaseOutdated: boolean;
   tally: VoteTallyDTO;
 };
 
 export type MyProposalListItem = {
-  proposalId: string;
+  id: string;
   title: string;
   description: string | null;
   status: number | string;
-  document: DocumentDTO;
-  community: CommunityDTO;
+  document: DocumentRefDTO;
+  community: CommunityRefDTO;
   createdAt: string;
   expiresAt: string;
   closedAt: string | null;
   tally: VoteTallyDTO;
+  resultingVersion: VersionRefDTO | null;
 };
 
 export type PagedResult<T> = {
@@ -59,23 +86,29 @@ export type PagedResult<T> = {
   totalPages?: number | string;
 };
 
-export type VersionDocumentDetailDTO = {
+export type DocumentCurrentVersionDTO = {
   id: string;
   version: number | string;
   title: string;
   content: string;
   createdAt: string;
-  author: UserDTO;
+  author: UserRefDTO;
+};
+
+export type DocumentPermissionsDTO = {
+  canPropose: boolean;
+  canDelete: boolean;
 };
 
 export type DocumentDetailDTO = {
   id: string;
-  slug: string;
   communityId: string;
+  slug: string;
   createdAt: string;
-  owner: UserDTO;
-  currentVersion: VersionDocumentDetailDTO;
-  openProposalsCount?: number | string;
+  owner: UserRefDTO;
+  currentVersion: DocumentCurrentVersionDTO;
+  openProposalsCount: number | string;
+  permissions: DocumentPermissionsDTO;
 };
 
 export type VersionListItemDTO = {
@@ -83,18 +116,12 @@ export type VersionListItemDTO = {
   version: number | string;
   title: string;
   createdAt: string;
-  author: UserDTO;
-  // Факт: { proposalId, description, closedAt } вместо контрактного { id, description }
-  proposal: {
-    id?: string;
-    proposalId?: string;
-    description: string | null;
-    closedAt?: string | null;
-  } | null;
+  author: UserRefDTO;
+  proposal: ProposalRefDTO | null;
   isCurrent: boolean;
 };
 
-export type VersionListResponseDTO = {
+export type VersionTimelineDTO = {
   currentVersionId: string;
   items: VersionListItemDTO[];
 };
@@ -105,63 +132,89 @@ export type VersionDetailDTO = {
   title: string;
   content: string;
   createdAt: string;
-  author: UserDTO;
-  proposal: {
-    id?: string;
-    proposalId?: string;
-    title?: string;
-    description: string | null;
-    closedAt?: string | null;
-  } | null;
+  author: UserRefDTO;
+  proposal: ProposalRefDTO | null;
+  previousVersion: number | string | null;
   isCurrent: boolean;
 };
 
-/**
- * Фактический ответ by-slug: обёртка с документом и разрешениями
- * текущего пользователя (в спецификации описан только DocumentDetailDTO).
- */
-export type DocumentBySlugDTO = {
-  document: DocumentDetailDTO;
-  permissions: PermissionDTO[];
-};
-
 export type ProposalListItemDTO = {
-  proposalId: string;
+  id: string;
   title: string;
   description: string | null;
-  closedAt: string | null;
   status: number | string;
-  author: UserDTO;
+  author: UserRefDTO;
   createdAt: string;
   expiresAt: string;
-  baseVersionId: string;
+  closedAt: string | null;
+  baseVersion: number | string;
+  isBaseOutdated: boolean;
   tally: VoteTallyDTO;
+  myVote: number | string | null;
 };
 
-export type PermissionDTO = {
+export type ProposalBaseVersionDTO = {
   id: string;
-  name: string;
+  version: number | string;
+  title: string;
+  content: string;
 };
 
-export type RoleDTO = {
-  id: string;
-  communityId: string;
-  name: string;
-  permissions?: PermissionDTO[];
+export type ProposalVoteDTO = {
+  user: UserRefDTO;
+  /** VoteDecision: 0 — Pending, 1 — Approve, 2 — Reject. */
+  decision: number | string;
+  comment: string | null;
+  decidedAt: string | null;
 };
+
+export type ProposalPermissionsDTO = {
+  canVote: boolean;
+  canWithdraw: boolean;
+  canRemoveVoters: boolean;
+};
+
+export type ProposalDetailDTO = {
+  id: string;
+  status: number | string;
+  title: string;
+  description: string | null;
+  author: UserRefDTO;
+  document: DocumentRefDTO;
+  baseVersion: ProposalBaseVersionDTO;
+  currentVersionNumber: number | string;
+  isBaseOutdated: boolean;
+  content: string;
+  resultingVersion: VersionRefDTO | null;
+  createdAt: string;
+  expiresAt: string;
+  closedAt: string | null;
+  tally: VoteTallyDTO;
+  votes: ProposalVoteDTO[];
+  /** VoteDecision текущего пользователя; null — не голосующий. */
+  myVote: number | string | null;
+  permissions: ProposalPermissionsDTO;
+};
+
+/** VoteDecision из домена backend. */
+export const VOTE_DECISION = {
+  Pending: 0,
+  Approve: 1,
+  Reject: 2,
+} as const;
 
 export type MembershipDTO = {
   memberId: string;
   joinedAt: string;
   isOwner: boolean;
-  role: RoleDTO;
-  permissions: PermissionDTO[];
+  role: RoleRefDTO;
+  permissions: string[];
 };
 
-export type MyCommunityDetailDTO = {
-  communityId: string;
+export type CommunityDetailDTO = {
+  id: string;
   name: string;
-  owner: UserDTO;
+  owner: UserRefDTO;
   createdAt: string;
   membersCount: number | string;
   myMembership: MembershipDTO;
@@ -169,35 +222,52 @@ export type MyCommunityDetailDTO = {
 
 export type DocumentListItemDTO = {
   id: string;
-  ownerId: string;
-  communityId: string;
   slug: string;
   title: string;
   version: number | string;
   createdAt: string;
   updatedAt: string;
-  owner: UserDTO;
-  updatedBy: UserDTO;
+  owner: UserRefDTO;
+  updatedBy: UserRefDTO;
+  openProposalsCount: number | string;
 };
 
-export type MemberWithRolesDTO = {
+export type MemberListItemDTO = {
+  memberId: string;
+  user: UserRefDTO;
+  role: RoleRefDTO;
+  isOwner: boolean;
+  joinedAt: string;
+};
+
+export type PermissionListItemDTO = {
   id: string;
-  userId: string;
+  name: string;
+};
+
+export type RoleListItemDTO = {
+  id: string;
+  name: string;
+  isSystem: boolean;
+  permissions: string[];
+};
+
+export type InvitationPreviewDTO = {
   communityId: string;
+  communityName: string;
+  roleName: string;
+  expiresAt: string | null;
+  alreadyMember: boolean;
+};
+
+export type InvitationListItemDTO = {
+  id: string;
+  role: RoleRefDTO;
+  createdBy: UserRefDTO;
   createdAt: string;
-  role: RoleDTO;
-};
-
-export type InvitationDTO = {
-  id: string;
-  communityId: string;
-  roleId: string;
   expiresAt: string | null;
   maxUses: number | string | null;
   usedCount: number | string;
-  createdAt: string;
-  createdBy: string;
-  revokedAt?: string | null;
 };
 
 /**
@@ -205,18 +275,18 @@ export type InvitationDTO = {
  * `document.create`, целевые названия — `DocumentCreate`.
  */
 export function hasPermission(
-  permissions: PermissionDTO[] | undefined,
+  permissions: readonly string[] | undefined,
   normalizedTarget: string,
 ): boolean {
   if (!permissions) return false;
   const normalize = (name: string) =>
     name.toLowerCase().replace(/[^a-z]/g, "");
   return permissions.some(
-    (permission) => normalize(permission.name) === normalizedTarget,
+    (permission) => normalize(permission) === normalizedTarget,
   );
 }
 
-export function toCount(value: number | string | undefined): number {
+export function toCount(value: number | string | undefined | null): number {
   const parsed = typeof value === "string" ? Number(value) : value;
   return typeof parsed === "number" && Number.isFinite(parsed) ? parsed : 0;
 }
